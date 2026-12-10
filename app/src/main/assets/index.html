@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#12345a">
+<title>Harshika Automobile Billing</title>
+<style>
+:root{--navy:#12345a;--blue:#1769aa;--bg:#f3f6fa;--line:#dbe3ed;--green:#16834a}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:#172536}
+header{background:linear-gradient(120deg,#102c4c,#1769aa);color:white;padding:18px 16px}
+header h1{font-size:21px;margin:0}header p{margin:4px 0 0;font-size:13px;opacity:.9}
+nav{display:flex;gap:7px;padding:10px;background:#fff;position:sticky;top:0;z-index:3;box-shadow:0 2px 8px #0001;overflow:auto}
+nav button{border:0;border-radius:20px;padding:9px 13px;background:#eaf0f7;color:#183b5d;white-space:nowrap;font-weight:600}
+nav button.active{background:var(--navy);color:#fff}
+main{max-width:850px;margin:auto;padding:14px}
+.card{background:white;border:1px solid var(--line);border-radius:13px;padding:14px;margin-bottom:13px;box-shadow:0 2px 8px #102c4c08}
+h2{font-size:17px;margin:0 0 12px;color:var(--navy)}
+label{display:block;font-size:12px;font-weight:650;color:#536579;margin:8px 0 4px}
+input,select{width:100%;padding:11px;border:1px solid #cbd6e2;border-radius:8px;font:inherit;background:#fff;min-width:0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.row{display:grid;grid-template-columns:2fr .7fr 1fr auto;gap:7px;align-items:end;margin:9px 0}
+button{cursor:pointer}
+.primary,.secondary,.danger{border:0;border-radius:8px;padding:11px 14px;font-weight:700}
+.primary{background:var(--blue);color:white}.secondary{background:#eaf0f7;color:var(--navy)}.danger{background:#ffeded;color:#a32727}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.total{display:flex;justify-content:space-between;padding:5px 0}.grand{font-size:20px;font-weight:800;color:var(--navy);border-top:1px solid var(--line);margin-top:6px;padding-top:10px}
+.muted{color:#68798b;font-size:12px}.hidden{display:none!important}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line)}th{color:#536579}
+.badge{font-size:11px;background:#e8f5ed;color:#17683c;padding:3px 7px;border-radius:12px}
+.itemlist{overflow:auto}
+.bill-head{text-align:center;border-bottom:2px solid #12345a;padding-bottom:10px;margin-bottom:10px}
+.bill-head h2{font-size:22px;margin:0}.bill-head p{margin:3px}
+@media(max-width:520px){.grid{grid-template-columns:1fr 1fr}.row{grid-template-columns:1.5fr .65fr .9fr auto}.row input{padding:9px 6px}.row button{padding:9px}.card{padding:11px}}
+
+.paper-bill{font-family:Arial,sans-serif;color:#111;background:#fff;width:100%;max-width:780px;margin:0 auto;padding:18px 22px;border:1px solid #222}
+.paper-top{display:flex;justify-content:space-between;align-items:center;font-size:18px;font-weight:700;margin-bottom:12px}
+.paper-shop{text-align:center;border-bottom:1px solid #222;padding-bottom:10px;margin-bottom:12px}
+.paper-shop h1{font-size:27px;margin:0 0 5px;text-transform:uppercase}
+.paper-shop h3{font-size:15px;margin:0 0 4px;font-weight:600}
+.paper-shop p{margin:3px 0;font-size:13px}
+.paper-meta{display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:13px;line-height:1.8;margin:12px 0 14px}
+.paper-table{width:100%;border-collapse:collapse;font-size:13px}
+.paper-table th,.paper-table td{border:1px solid #222;padding:9px 7px;color:#111}
+.paper-table th{background:#f2f2f2;text-align:center}
+.paper-table td:first-child,.paper-table td:nth-child(3){text-align:center}
+.paper-table td:nth-child(4),.paper-table td:nth-child(5){text-align:right}
+.paper-bottom{display:flex;justify-content:space-between;align-items:flex-start;border-top:1px solid #222;margin-top:0;padding-top:12px;min-height:100px}
+.paper-payment{font-size:14px;line-height:1.8}
+.paper-total{text-align:right;min-width:190px;font-size:16px}
+.paper-total strong{display:block;font-size:25px;margin-top:8px;color:#12345a}
+.paper-bill{border:2px solid #12345a;border-radius:8px}
+.paper-shop{border-bottom:2px solid #1769aa}
+.paper-table th{background:#eaf0f7}
+.paper-sign{font-weight:600}
+.paper-sign{text-align:right;margin-top:28px;font-size:13px;line-height:1.5}
+@media print{#invoicePrint{display:block!important}.paper-bill{border:0;max-width:none;padding:8px 10px}.paper-table th{background:#eee!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+
+@media print{
+ @page{margin:10mm}
+ html,body{background:#fff!important;margin:0!important;padding:0!important}
+ body *{visibility:hidden!important}
+ #invoicePrint,#invoicePrint *{visibility:visible!important}
+ #invoicePrint{display:block!important;position:absolute!important;left:0!important;top:0!important;width:100%!important;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;background:#fff!important}
+ .paper-bill{display:block!important;width:100%!important;max-width:none!important;margin:0!important;padding:8px 10px!important;border:0!important;box-shadow:none!important}
+ header,nav,.no-print{display:none!important}
+}
+
+#invoicePrint .paper-bill{display:block}
+@media screen{
+ #invoicePrint:not(.hidden){display:block!important;max-width:780px;margin:14px auto;background:#fff}
+}
+</style>
+</head>
+<body>
+<header>
+ <h1>हर्षिका ऑटोमोबाईल | HARSHIKA AUTOMOBILE</h1>
+ <p>Billing & Stock Manager · Offline starter app</p>
+</header>
+<nav class="no-print">
+ <button class="active" data-tab="billing">Billing</button>
+ <button data-tab="products">Products / Stock</button>
+ <button data-tab="history">Sales History</button>
+  <button data-tab="purchases">Purchases</button>
+  <button data-tab="expenses">Expenses</button>
+  <button data-tab="reports">Reports</button>
+ <button data-tab="drafts">Draft Bills</button>
+ <button data-tab="settings">Shop Settings</button>
+</nav>
+<main>
+<section id="billing">
+ <div class="card no-print">
+  <h2>New Bill</h2>
+  <div class="grid">
+   <div><label>Invoice number</label><input id="billNo" readonly></div>
+   <div><label>Date</label><input id="billDate" type="date"></div>
+   <div><label>Customer name</label><input id="custName" placeholder="Customer name"></div>
+   <div><label>Mobile number</label><input id="custMobile" inputmode="numeric" placeholder="Mobile number"></div>
+  </div>
+  <div class="grid">
+   <div><label>Vehicle category</label><select id="vehicleCategory"><option value="">Select vehicle</option><option>Tractor</option><option>Car</option><option>Motorcycle</option></select></div>
+   <div><label>Vehicle model</label><input id="vehicleModel" placeholder="e.g. Swift / Splendor / Farmtrac"></div>
+   <div><label>Vehicle number</label><input id="vehicleNumber" placeholder="Vehicle registration number"></div>
+    <div><label>Vehicle KM (Odometer Reading)</label><input id="vehicleKm" type="number" min="0" step="1" placeholder="e.g. 45000"></div>
+   <div><label>Vehicle year (optional)</label><input id="vehicleYear" type="number" min="1950" max="2100" placeholder="e.g. 2022"></div>
+  </div>
+  <div class="grid">
+   <div><label>Bill type</label><select id="billType"><option value="gst">GST Bill</option><option value="non">Non-GST Bill</option></select></div>
+   <div><label>GST rate (default for new items)</label><select id="gstRate"><option>5</option><option>12</option><option selected>18</option><option>28</option><option>0</option></select></div>
+  </div>
+ </div>
+ <div class="card no-print">
+  <h2>Add items</h2>
+  <div class="grid">
+   <div><label>Choose stock item</label><select id="productSelect"><option value="">-- Select item --</option></select></div>
+   <div><label>Or enter item name</label><input id="manualName" placeholder="Part name"></div>
+  </div>
+  <div class="grid">
+   <div><label>Quantity</label><input id="qty" type="number" min="1" value="1"></div>
+   <div><label>Rate (₹)</label><input id="rate" type="number" min="0" step=".01" placeholder="Selling price"></div>
+  </div>
+  <div class="actions"><button class="primary" id="addItem">＋ Add to bill</button></div>
+ </div>
+ <div class="card">
+  <h2>Bill items</h2>
+  <div class="itemlist"><table><thead><tr><th>Sr. No.</th><th>Particulars</th><th>Quantity</th><th>MRP (₹)</th><th>Total (₹)</th><th class="no-print"></th></tr></thead><tbody id="billRows"><tr><td colspan="5" class="muted">No items added yet.</td></tr></tbody></table></div>
+  <div class="card no-print" style="background:#f8fbff;margin-top:12px">
+   <h2>Service Charges</h2>
+   <p class="muted">Select the service type required. The charge box will appear only for selected categories.</p>
+   <div class="grid">
+    <div><label><input id="tractorServiceOn" type="checkbox" style="width:auto"> 🚜 Tractor service</label><div id="tractorServiceBox" class="hidden"><label>Tractor service charge (₹)</label><input id="tractorService" type="number" min="0" step=".01" value="0"></div></div>
+    <div><label><input id="carServiceOn" type="checkbox" style="width:auto"> 🚗 Car service</label><div id="carServiceBox" class="hidden"><label>Car service charge (₹)</label><input id="carService" type="number" min="0" step=".01" value="0"></div></div>
+    <div><label><input id="bikeServiceOn" type="checkbox" style="width:auto"> 🏍️ Motorcycle service</label><div id="bikeServiceBox" class="hidden"><label>Motorcycle service charge (₹)</label><input id="bikeService" type="number" min="0" step=".01" value="0"></div></div>
+   </div>
+  </div>
+  <div class="grid no-print"><div><label>Discount (₹)</label><input id="discount" type="number" min="0" value="0"></div><div><label>Payment mode</label><select id="payment"><option>Cash</option><option>UPI</option><option>Card</option><option>Credit / Udhar</option></select></div>
+<div><label>Paid amount (₹)</label><input id="paidAmount" type="number" min="0" step=".01" value="0" placeholder="Amount received"></div></div>
+  <div style="max-width:340px;margin:12px 0 0 auto">
+   <div class="total"><span>Subtotal</span><strong id="subtotal">₹0.00</strong></div>
+   <div class="total"><span>GST</span><strong id="tax">₹0.00</strong></div>
+   <div class="total"><span>Discount</span><strong id="discountView">₹0.00</strong></div>
+   <div class="total grand"><span>Grand total</span><span id="grand">₹0.00</span></div>
+  </div>
+  <div class="actions no-print">
+   <button class="primary" id="savePrint">Save bill & Print</button>
+   <button class="secondary" id="saveDraft">Save as Draft</button>
+   <button class="secondary" id="printOnly">Print preview</button>
+   <button class="secondary" id="clearBill">Clear</button>
+  </div>
+  <p class="muted no-print">This app needs JavaScript. If this HTML Viewer has a JavaScript setting, enable it. For saving data permanently and printing, use Chrome. If storage is blocked, data stays only until this page is closed.</p><noscript><p style="color:#b00020;font-weight:700">JavaScript is disabled in this HTML viewer. Open this file in Google Chrome and allow JavaScript to use billing features.</p></noscript>
+ </div>
+ <div id="invoicePrint" class="card hidden"></div>
+</section>
+
+<section id="products" class="hidden">
+ <div class="card">
+  <h2>Add / Update Product</h2>
+  <div class="grid">
+   <div><label>Vehicle category</label><select id="pCategory"><option>Tractor</option><option>Car</option><option>Motorcycle</option></select></div>
+   <div><label>Product name</label><input id="pName" placeholder="e.g. Swift oil filter"></div>
+   <div><label>Part number</label><input id="pCode" placeholder="Part number"></div>
+   <div><label>Purchase price (₹)</label><input id="pBuy" type="number" min="0" step=".01"></div>
+   <div><label>Selling price (₹)</label><input id="pSell" type="number" min="0" step=".01"></div>
+   <div><label>Opening stock</label><input id="pStock" type="number" min="0" step="1"></div>
+   <div><label>GST rate</label><select id="pGst"><option>0</option><option>5</option><option>12</option><option selected>18</option><option>28</option></select></div>
+  </div>
+  <div class="actions"><button class="primary" id="saveProduct">Save product</button></div>
+ </div>
+ <div class="card">
+  <h2>Add stock to existing product</h2>
+  <div class="grid">
+   <div><label>Vehicle category</label><select id="stockCategory"><option>Tractor</option><option>Car</option><option>Motorcycle</option></select></div>
+   <div><label>Select product</label><select id="stockProduct"><option value="">-- Select product --</option></select></div>
+   <div><label>Quantity to add</label><input id="stockAddQty" type="number" min="1" step="1" value="1"></div>
+  </div>
+  <div class="actions"><button class="primary" id="addStock">＋ Add stock</button></div>
+  <p class="muted">Choose the vehicle category, select a spare part and enter the incoming quantity. Existing stock will increase.</p>
+ </div>
+ <div class="card"><h2>Category-wise stock</h2>
+  <div class="grid">
+   <div><label>Show category</label><select id="stockFilter"><option value="All">All categories</option><option>Tractor</option><option>Car</option><option>Motorcycle</option></select></div>
+   <div><label>Search product / part number</label><input id="stockSearch" placeholder="Search stock"></div>
+  </div>
+  <div class="itemlist"><table><thead><tr><th>Category</th><th>Product</th><th>Part no.</th><th>Stock</th><th>Sell ₹</th><th></th></tr></thead><tbody id="productRows"></tbody></table></div>
+ </div>
+</section>
+
+<section id="history" class="hidden">
+ <div class="card"><h2>Saved bills</h2><div class="itemlist"><table><thead><tr><th>Invoice</th><th>Date</th><th>Customer</th><th>Total</th><th>Mode</th></tr></thead><tbody id="historyRows"></tbody></table></div><p class="muted">Bills are stored on this device/browser.</p></div>
+</section>
+
+<section id="purchases" class="hidden">
+ <div class="card">
+  <h2>Purchase Entry & Bill Upload</h2>
+  <div class="grid">
+   <div><label>Supplier name</label><input id="purchaseSupplier" placeholder="Supplier / company"></div>
+   <div><label>Purchase date</label><input id="purchaseDate" type="date"></div>
+   <div><label>Invoice number</label><input id="purchaseInvoice" placeholder="Supplier invoice no."></div>
+   <div><label>Vehicle category</label><select id="purchaseCategory"><option>Tractor</option><option>Car</option><option>Motorcycle</option><option>Other</option></select></div>
+   <div><label>Purchase amount (₹)</label><input id="purchaseAmount" type="number" min="0" step=".01"></div>
+   <div><label>Upload purchase bill (PDF / image)</label><input id="purchaseFile" type="file" accept="image/*,.pdf"></div>
+  </div>
+  <p class="muted">You can save the supplier bill with the purchase record. Uploaded files are stored in this browser, so keep regular backups.</p>
+  <div class="actions"><button class="primary" id="savePurchase">Save purchase</button></div>
+ </div>
+ <div class="card"><h2>Purchase Records</h2><div class="itemlist"><table><thead><tr><th>Date</th><th>Supplier</th><th>Invoice</th><th>Category</th><th>Amount</th><th>Bill</th></tr></thead><tbody id="purchaseRows"></tbody></table></div></div>
+</section>
+
+<section id="expenses" class="hidden">
+ <div class="card">
+  <h2>Shop Expenses</h2>
+  <div class="grid">
+   <div><label>Expense type</label><select id="expenseType"><option>Shop rent</option><option>Electric bill</option><option>CCTV</option><option>Petrol</option><option>Water bill</option><option>Other</option></select></div>
+   <div><label>Amount (₹)</label><input id="expenseAmount" type="number" min="0" step=".01"></div>
+   <div><label>Date</label><input id="expenseDate" type="date"></div>
+   <div><label>Notes</label><input id="expenseNote" placeholder="Optional details"></div>
+  </div>
+  <div class="actions"><button class="primary" id="saveExpense">Save expense</button></div>
+ </div>
+ <div class="card"><h2>Expense History</h2><div class="itemlist"><table><thead><tr><th>Date</th><th>Category</th><th>Notes</th><th>Amount</th><th></th></tr></thead><tbody id="expenseRows"></tbody></table></div></div>
+</section>
+
+<section id="reports" class="hidden">
+ <div class="card">
+  <h2>Sales Report</h2>
+  <div class="grid">
+   <div><label>Month</label><input id="reportMonth" type="month"></div>
+   <div><label>Category</label><select id="reportCategory"><option value="All">All categories</option><option>Tractor</option><option>Car</option><option>Motorcycle</option><option>Other</option></select></div>
+  </div>
+  <div class="grid" style="margin-top:12px">
+   <div class="card"><div class="muted">Sales total</div><strong id="reportSales">₹0.00</strong></div>
+   <div class="card"><div class="muted">Bills count</div><strong id="reportCount">0</strong></div>
+   <div class="card"><div class="muted">Expenses total (selected month)</div><strong id="reportExpenses">₹0.00</strong></div>
+   <div class="card"><div class="muted">Net after expenses</div><strong id="reportNet">₹0.00</strong></div>
+  </div>
+  <h2>Month-wise Sales Graph</h2><canvas id="monthChart" height="220" style="width:100%;max-height:260px"></canvas>
+  <h2 style="margin-top:18px">Category-wise Sales Graph</h2><canvas id="categoryChart" height="220" style="width:100%;max-height:260px"></canvas>
+ </div>
+</section>
+
+<section id="drafts" class="hidden">
+ <div class="card">
+  <h2>Draft Bills</h2>
+  <p class="muted">Drafts are saved on this device. They do not reduce stock or appear in completed sales until you finalize the bill.</p>
+  <div class="itemlist"><table><thead><tr><th>Draft / Invoice</th><th>Date</th><th>Customer</th><th>Total</th><th>Actions</th></tr></thead><tbody id="draftRows"></tbody></table></div>
+ </div>
+</section>
+
+<section id="settings" class="hidden">
+ <div class="card">
+  <h2>Shop details</h2>
+  <label>Shop name</label><input id="shopName" value="HARSHIKA AUTOMOBILE">
+  <label>Address</label><input id="shopAddress" value="Buldana, Maharashtra">
+  <label>Mobile number</label><input id="shopPhone" value="8668601708">
+  <label>GSTIN (optional)</label><input id="shopGst" placeholder="Enter GSTIN if registered">
+  <div class="actions"><button class="primary" id="saveSettings">Save shop details</button></div>
+ </div>
+ <div class="card"><h2>Data & backup</h2><p class="muted">Your products and bills stay in this browser on this device. Export a backup regularly.</p><div class="actions"><button class="secondary" id="backup">Download backup</button><label class="secondary" style="display:inline-block">Restore backup <input id="restore" type="file" accept="application/json" style="display:none"></label></div></div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+// Storage adapter: some Android HTML viewers block localStorage for file:// pages.
+const memoryStore={};
+function storageGet(key){try{if(window.localStorage){const v=window.localStorage.getItem(key);if(v!==null)return v}}catch(e){}return Object.prototype.hasOwnProperty.call(memoryStore,key)?memoryStore[key]:null}
+function storageSet(key,value){memoryStore[key]=value;try{if(window.localStorage)window.localStorage.setItem(key,value)}catch(e){/* Keep the app usable for this session in restricted HTML viewers. */}}
+function loadStore(key,fallback){try{const raw=storageGet(key);return raw?JSON.parse(raw):fallback}catch(e){return fallback}}
+let products=loadStore('ha_products',[]);
+let bills=loadStore('ha_bills',[]);
+let drafts=loadStore('ha_drafts',[]);
+let purchases=loadStore('ha_purchases',[]);
+let expenses=loadStore('ha_expenses',[]);
+let editingDraftId=null;
+let settings=loadStore('ha_settings',{});
+let cart=[],currentInvoice=null;
+function persist(){storageSet('ha_products',JSON.stringify(products));storageSet('ha_bills',JSON.stringify(bills));storageSet('ha_drafts',JSON.stringify(drafts));storageSet('ha_purchases',JSON.stringify(purchases));storageSet('ha_expenses',JSON.stringify(expenses));storageSet('ha_settings',JSON.stringify(settings));}
+function money(n){return '₹'+Number(n||0).toFixed(2)}
+function formatDate(d){if(!d)return '';let p=String(d).split('-');return p.length===3?`${p[2]}/${p[1]}/${p[0]}`:d}
+function nextNo(){return 'HA-'+String(bills.length+1).padStart(4,'0')}
+$('billNo').value=nextNo();$('billDate').value=new Date().toISOString().slice(0,10);
+function tabs(){document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');['billing','products','history','purchases','expenses','reports','drafts','settings'].forEach(t=>$(t).classList.toggle('hidden',t!==b.dataset.tab));renderAll()})}
+function refreshSelect(){let s=$('productSelect');s.innerHTML='<option value="">-- Select item --</option>'+products.map((p,i)=>`<option value="${i}">${esc(p.category||'Tractor')} · ${esc(p.name)} (${p.stock} in stock)</option>`).join('')}
+$('productSelect').onchange=()=>{let p=products[+$('productSelect').value];if(p){$('manualName').value=p.name;$('rate').value=p.sell;$('gstRate').value=p.gst}};
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function addCart(){let idx=$('productSelect').value, p=idx===''?null:products[+idx], name=$('manualName').value.trim()||(p&&p.name),qty=+$('qty').value,rate=+$('rate').value;if(!name||qty<=0||rate<0||!Number.isFinite(rate)){alert('Enter item name, valid quantity and rate.');return}cart.push({name,category:p?(p.category||'Tractor'):'Other',qty,rate,gst:+$('gstRate').value,productIndex:p?+idx:null});$('manualName').value='';$('qty').value=1;$('rate').value='';$('productSelect').value='';renderCart()}
+function serviceCharges(){return{tractor:$('tractorServiceOn').checked?Math.max(0,+$('tractorService').value||0):0,car:$('carServiceOn').checked?Math.max(0,+$('carService').value||0):0,motorcycle:$('bikeServiceOn').checked?Math.max(0,+$('bikeService').value||0):0}}
+function updateServiceVisibility(){[['tractorServiceOn','tractorServiceBox','tractorService'],['carServiceOn','carServiceBox','carService'],['bikeServiceOn','bikeServiceBox','bikeService']].forEach(([check,box,input])=>{let on=$(check).checked;$(box).classList.toggle('hidden',!on);if(!on)$(input).value=0});renderCart()}
+function totals(){let sub=cart.reduce((a,x)=>a+x.qty*x.rate,0),tax=$('billType').value==='gst'?cart.reduce((a,x)=>a+x.qty*x.rate*x.gst/100,0):0,services=serviceCharges(),serviceTotal=services.tractor+services.car+services.motorcycle,disc=Math.max(0,+$('discount').value||0);return{sub,tax,services,serviceTotal,disc,total:Math.max(0,sub+tax+serviceTotal-disc)}}
+function renderCart(){let body=$('billRows');body.innerHTML=cart.length?cart.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.name)}</td><td>${x.qty}</td><td>${money(x.rate)}</td><td>${money(x.qty*x.rate)}</td><td class="no-print"><button class="danger" onclick="removeItem(${i})">×</button></td></tr>`).join(''):'<tr><td colspan="6" class="muted">No items added yet.</td></tr>';let t=totals();$('subtotal').textContent=money(t.sub);$('tax').textContent=money(t.tax);$('discountView').textContent=money(t.disc);$('grand').textContent=money(t.total)}
+function removeItem(i){cart.splice(i,1);renderCart()}
+$('addItem').onclick=addCart;$('discount').oninput=renderCart;$('billType').onchange=renderCart;['tractorService','carService','bikeService'].forEach(id=>$(id).oninput=renderCart);['tractorServiceOn','carServiceOn','bikeServiceOn'].forEach(id=>$(id).onchange=updateServiceVisibility);
+function printInvoice(b){
+  let s=settings, selected=b.serviceSelected||{}, service=b.services||{};
+  let lines=b.items.map(x=>({name:x.name,qty:x.qty,rate:x.rate,amount:x.qty*x.rate}));
+  if(selected.tractor&&service.tractor>0)lines.push({name:'Tractor Service Charges',qty:1,rate:service.tractor,amount:service.tractor});
+  if(selected.car&&service.car>0)lines.push({name:'Car Service Charges',qty:1,rate:service.car,amount:service.car});
+  if(selected.motorcycle&&service.motorcycle>0)lines.push({name:'Motorcycle Service Charges',qty:1,rate:service.motorcycle,amount:service.motorcycle});
+  let rows=lines.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.name)}</td><td>${x.qty}</td><td>${money(x.rate)}</td><td>${money(x.amount)}</td></tr>`).join('');
+  let pay=b.payment==='Cash'?'Cash':(b.payment==='Credit / Udhar'?'Credit / Udhar':'Online');
+  let paid=Number.isFinite(+b.paidAmount)?Math.max(0,+b.paidAmount):(+b.total||0);
+  let balance=Math.max(0,(+b.total||0)-paid);
+  $('invoicePrint').innerHTML=`<div class="actions no-print" style="padding:10px"><button type="button" class="primary" id="whatsappBillBtn">Share final bill on WhatsApp</button><button type="button" class="secondary" id="printBillBtn">Print bill</button></div><div class="paper-bill">
+   <div class="paper-top"><span>BILL</span><b>${esc(s.phone||'8668601708')}</b></div>
+   <div class="paper-shop"><h1>${esc(s.name||'HARSHIKA AUTOMOBILE')}</h1><h3>Tractor, Car & Motorcycle Spare Parts & Service</h3><p>${esc(s.address||'Buldana, Maharashtra')}</p></div>
+   <div class="paper-meta"><div><b>Bill No.:</b> ${esc(b.no)}<br><b>Date:</b> ${esc(formatDate(b.date))}</div><div><b>Customer Name:</b> ${esc(b.customer||'')}<br><b>Mobile No.:</b> ${esc(b.mobile||'')}<br><b>Vehicle:</b> ${esc(b.vehicleCategory||'')} ${esc(b.vehicleModel||'')}<br><b>Vehicle No.:</b> ${esc(b.vehicleNumber||'')}<br><b>Vehicle KM:</b> ${b.vehicleKm!==undefined&&b.vehicleKm!==''?esc(Number(b.vehicleKm).toLocaleString('en-IN'))+' KM':''} ${b.vehicleYear?'<br><b>Year:</b> '+esc(b.vehicleYear):''}</div></div>
+   <table class="paper-table"><thead><tr><th>Sr. No.</th><th>Description</th><th>Qty</th><th>Rate (₹)</th><th>Amount (₹)</th></tr></thead><tbody>${rows}</tbody></table>
+   <div class="paper-bottom"><div class="paper-payment"><b>Paid By:</b><br>${pay==='Cash'?'☑ Cash':'☐ Cash'}<br>${pay==='Online'?'☑ Online':'☐ Online'}${pay==='Credit / Udhar'?'<br>☑ Credit / Udhar':''}</div>
+    <div class="paper-total">
+      <div>Subtotal: <b>${money(b.sub)}</b></div>
+      <div>GST: <b>${money(b.tax)}</b></div>
+      <div>Service charges: <b>${money(b.serviceTotal||0)}</b></div>
+      <div>Discount: <b>${money(b.discount||0)}</b></div>
+      <div><b>Total Amount</b></div><strong>${money(b.total)}</strong>
+      <div style="margin-top:8px">Paid Amount: <b>${money(paid)}</b></div>
+      <div>Balance Due: <b>${money(balance)}</b></div>
+    </div></div>
+   <div class="paper-sign"><b>Harshika Automobile</b><br><br>Authorised Signature</div>
+  </div>`;
+  const printBox=$('invoicePrint');
+  printBox.classList.remove('hidden');
+  try{printBox.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){printBox.scrollIntoView()}
+  const wa=$('whatsappBillBtn');if(wa)wa.onclick=()=>shareInvoice(b);
+  const pr=$('printBillBtn');if(pr)pr.onclick=()=>{try{if(window.AndroidBridge&&AndroidBridge.printBill){AndroidBridge.printBill()}else{window.print()}}catch(e){alert('Printing is not available on this device.')}};
+}
+function shareInvoice(b){
+ if(!b){alert('Please create or preview a bill first.');return}
+ const lines=(b.items||[]).map((x,i)=>(i+1)+'. '+x.name+' × '+x.qty+' = '+money(x.qty*x.rate));
+ const sv=b.services||{};
+ if((sv.tractor||0)>0)lines.push('Tractor service: '+money(sv.tractor));
+ if((sv.car||0)>0)lines.push('Car service: '+money(sv.car));
+ if((sv.motorcycle||0)>0)lines.push('Motorcycle service: '+money(sv.motorcycle));
+ const paid=Number(b.paidAmount||0),balance=Math.max(0,Number(b.total||0)-paid);
+ const msg=[settings.name||'HARSHIKA AUTOMOBILE','Invoice: '+(b.no||''),'Date: '+formatDate(b.date),'Customer: '+(b.customer||'Walk-in'),b.mobile?'Mobile: '+b.mobile:'',b.vehicleCategory||b.vehicleModel?'Vehicle: '+[b.vehicleCategory,b.vehicleModel,b.vehicleNumber].filter(Boolean).join(' '):'',b.vehicleKm!==undefined&&b.vehicleKm!==''?'Vehicle KM: '+b.vehicleKm:'','',...lines,'','Subtotal: '+money(b.sub),'GST: '+money(b.tax),'Discount: '+money(b.discount),'Grand Total: '+money(b.total),'Paid Amount: '+money(paid),'Balance Due: '+money(balance),'','Thank you!'].filter(Boolean).join('\n');
+ const url='https://wa.me/?text='+encodeURIComponent(msg);
+ const win=window.open(url,'_blank');
+ if(!win)window.location.href=url;
+}
+function makeBill(){let t=totals();if(!cart.length){alert('Add at least one item.');return null}return{no:$('billNo').value,date:$('billDate').value,customer:$('custName').value,mobile:$('custMobile').value,vehicleCategory:$('vehicleCategory').value,vehicleNumber:$('vehicleNumber').value,vehicleKm:$('vehicleKm').value,vehicleModel:$('vehicleModel').value,vehicleYear:$('vehicleYear').value,type:$('billType').value,items:cart.map(x=>({...x})),sub:t.sub,tax:t.tax,services:t.services,serviceSelected:{tractor:$('tractorServiceOn').checked,car:$('carServiceOn').checked,motorcycle:$('bikeServiceOn').checked},serviceTotal:t.serviceTotal,discount:t.disc,total:t.total,paidAmount:Math.min(t.total,Math.max(0,+$('paidAmount').value||0)),payment:$('payment').value}}
+$('savePrint').onclick=()=>{let b=makeBill();if(!b)return; if(!confirm('Finalize this bill and reduce stock for matched products?'))return;bills.unshift(b);b.items.forEach(x=>{if(x.productIndex!==null&&products[x.productIndex])products[x.productIndex].stock=Math.max(0,products[x.productIndex].stock-x.qty)});if(editingDraftId!==null)drafts=drafts.filter(d=>d.id!==editingDraftId);editingDraftId=null;persist();cart=[];renderAll();$('billNo').value=nextNo();printInvoice(b);$('custName').value='';$('custMobile').value='';$('paidAmount').value=0;$('vehicleCategory').value='';$('vehicleNumber').value='';$('vehicleKm').value='';$('vehicleModel').value='';$('vehicleYear').value='';$('discount').value=0;$('tractorService').value=0;$('carService').value=0;$('bikeService').value=0;$('tractorServiceOn').checked=false;$('carServiceOn').checked=false;$('bikeServiceOn').checked=false;updateServiceVisibility()};
+$('printOnly').onclick=()=>{let b=makeBill();if(b)printInvoice(b)};
+$('saveDraft').onclick=()=>{
+ let b=makeBill();if(!b)return;
+ if(editingDraftId!==null){drafts=drafts.filter(d=>d.id!==editingDraftId)}
+ b.id='DRAFT-'+Date.now();
+ drafts.unshift(b);editingDraftId=b.id;persist();renderAll();
+ alert('Draft saved. You can open it later from Draft Bills.');
+};
+function openDraft(id){
+ let d=drafts.find(x=>x.id===id);if(!d)return;
+ editingDraftId=id;cart=d.items.map(x=>({...x}));
+ $('billNo').value=d.no;$('billDate').value=d.date;$('custName').value=d.customer||'';$('custMobile').value=d.mobile||'';$('vehicleCategory').value=d.vehicleCategory||'';$('vehicleNumber').value=d.vehicleNumber||'';$('vehicleKm').value=d.vehicleKm??'';$('vehicleModel').value=d.vehicleModel||'';$('vehicleYear').value=d.vehicleYear||'';
+ $('billType').value=d.type||'gst';$('discount').value=d.discount||0;$('paidAmount').value=d.paidAmount??0;$('payment').value=d.payment||'Cash';let sv=d.services||{};let selected=d.serviceSelected||{};$('tractorServiceOn').checked=selected.tractor??((sv.tractor||0)>0);$('carServiceOn').checked=selected.car??((sv.car||0)>0);$('bikeServiceOn').checked=selected.motorcycle??((sv.motorcycle||0)>0);$('tractorService').value=sv.tractor||0;$('carService').value=sv.car||0;$('bikeService').value=sv.motorcycle||0;updateServiceVisibility();
+ renderCart();
+ document.querySelector('nav button[data-tab="billing"]').click();
+}
+function deleteDraft(id){if(confirm('Delete this draft bill?')){drafts=drafts.filter(d=>d.id!==id);if(editingDraftId===id)editingDraftId=null;persist();renderAll()}}
+$('clearBill').onclick=()=>{if(confirm('Clear current bill?')){cart=[];renderCart()}};
+$('saveProduct').onclick=()=>{let name=$('pName').value.trim();if(!name){alert('Enter product name');return}products.push({category:$('pCategory').value,name,code:$('pCode').value,buy:+$('pBuy').value||0,sell:+$('pSell').value||0,stock:+$('pStock').value||0,gst:+$('pGst').value});persist();['pName','pCode','pBuy','pSell','pStock'].forEach(id=>$(id).value='');renderAll()};
+function renderProducts(){
+ let cat=$('stockFilter').value, q=$('stockSearch').value.trim().toLowerCase();
+ let visible=products.map((p,i)=>({...p,_i:i})).filter(p=>(cat==='All'||(p.category||'Tractor')===cat)&&(!q||p.name.toLowerCase().includes(q)||(p.code||'').toLowerCase().includes(q)));
+ $('productRows').innerHTML=visible.map(p=>`<tr><td><span class="badge">${esc(p.category||'Tractor')}</span></td><td>${esc(p.name)}</td><td>${esc(p.code)}</td><td>${p.stock}</td><td>${money(p.sell)}</td><td><button class="danger" onclick="deleteProduct(${p._i})">Delete</button></td></tr>`).join('')||'<tr><td colspan="6" class="muted">No products in this category.</td></tr>';
+ refreshStockSelect();
+}
+function refreshStockSelect(){
+ let cat=$('stockCategory').value, s=$('stockProduct'), old=s.value;
+ let list=products.map((p,i)=>({...p,_i:i})).filter(p=>(p.category||'Tractor')===cat);
+ s.innerHTML='<option value="">-- Select product --</option>'+list.map(p=>`<option value="${p._i}">${esc(p.name)} (Stock: ${p.stock})</option>`).join('');
+ if(list.some(p=>String(p._i)===old))s.value=old;
+}
+$('stockCategory').onchange=refreshStockSelect;
+$('stockFilter').onchange=renderProducts;
+$('stockSearch').oninput=renderProducts;
+$('addStock').onclick=()=>{
+ let i=$('stockProduct').value, qty=+$('stockAddQty').value;
+ if(i===''||!Number.isInteger(qty)||qty<=0){alert('Select a product and enter a valid quantity.');return}
+ products[+i].stock=(+products[+i].stock||0)+qty;
+ persist();renderAll();$('stockAddQty').value=1;
+ alert('Stock quantity updated successfully.');
+};
+function deleteProduct(i){if(confirm('Delete this product?')){products.splice(i,1);persist();renderAll()}}
+function renderHistory(){$('historyRows').innerHTML=bills.map(b=>`<tr><td>${esc(b.no)}</td><td>${esc(formatDate(b.date))}</td><td>${esc(b.customer||'Walk-in')}</td><td>${money(b.total)}</td><td>${esc(b.payment)}</td></tr>`).join('')||'<tr><td colspan="5" class="muted">No bills saved yet.</td></tr>'}
+function renderDrafts(){$('draftRows').innerHTML=drafts.map(d=>`<tr><td>${esc(d.no)}</td><td>${esc(formatDate(d.date))}</td><td>${esc(d.customer||'Walk-in')}</td><td>${money(d.total)}</td><td><button class="secondary" onclick="openDraft('${d.id}')">Open / Edit</button> <button class="danger" onclick="deleteDraft('${d.id}')">Delete</button></td></tr>`).join('')||'<tr><td colspan="5" class="muted">No draft bills saved.</td></tr>'}
+function renderAll(){refreshSelect();renderProducts();refreshStockSelect();renderHistory();renderDrafts();renderCart();renderPurchases();renderExpenses();renderReports()}
+$('saveSettings').onclick=()=>{settings={name:$('shopName').value,address:$('shopAddress').value,phone:$('shopPhone').value,gst:$('shopGst').value};persist();alert('Shop details saved.')};
+function loadSettings(){ $('shopName').value=settings.name||'HARSHIKA AUTOMOBILE';$('shopAddress').value=settings.address||'Buldana, Maharashtra';$('shopPhone').value=settings.phone||'8668601708';$('shopGst').value=settings.gst||''}
+$('backup').onclick=()=>{let blob=new Blob([JSON.stringify({products,bills,drafts,purchases,expenses,settings},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='harshika-automobile-backup.json';a.click();URL.revokeObjectURL(a.href)};
+$('restore').onchange=async e=>{try{let d=JSON.parse(await e.target.files[0].text());if(!Array.isArray(d.products)||!Array.isArray(d.bills))throw Error();products=d.products;bills=d.bills;drafts=Array.isArray(d.drafts)?d.drafts:[];purchases=Array.isArray(d.purchases)?d.purchases:[];expenses=Array.isArray(d.expenses)?d.expenses:[];settings=d.settings||{};persist();loadSettings();renderAll();alert('Backup restored.')}catch{alert('Invalid backup file.')}};
+
+// Purchase bill upload, expenses and reporting
+function renderPurchases(){
+ $('purchaseRows').innerHTML=purchases.map((p,i)=>`<tr><td>${esc(formatDate(p.date))}</td><td>${esc(p.supplier)}</td><td>${esc(p.invoice)}</td><td>${esc(p.category)}</td><td>${money(p.amount)}</td><td>${p.fileData?`<a href="${p.fileData}" download="${esc(p.fileName||'purchase-bill')}">View / Download</a>`:'—'}</td></tr>`).join('')||'<tr><td colspan="6" class="muted">No purchase records yet.</td></tr>';
+}
+$('purchaseDate').value=new Date().toISOString().slice(0,10);
+$('savePurchase').onclick=async()=>{
+ const supplier=$('purchaseSupplier').value.trim(),amount=+$('purchaseAmount').value;
+ if(!supplier||!Number.isFinite(amount)||amount<=0){alert('Enter supplier name and a valid purchase amount.');return}
+ const file=$('purchaseFile').files[0];
+ let fileData='';
+ if(file){
+  if(file.size>2*1024*1024){alert('Please upload a file smaller than 2 MB to avoid browser storage limits.');return}
+  fileData=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file)});
+ }
+ purchases.unshift({id:Date.now(),supplier,date:$('purchaseDate').value,invoice:$('purchaseInvoice').value,category:$('purchaseCategory').value,amount,fileData,fileName:file?file.name:''});
+ persist();renderPurchases();['purchaseSupplier','purchaseInvoice','purchaseAmount'].forEach(id=>$(id).value='');$('purchaseFile').value='';
+ alert('Purchase saved successfully.');
+};
+function renderExpenses(){
+ $('expenseRows').innerHTML=expenses.map((e,i)=>`<tr><td>${esc(formatDate(e.date))}</td><td>${esc(e.type)}</td><td>${esc(e.note||'')}</td><td>${money(e.amount)}</td><td><button class="danger" onclick="deleteExpense(${i})">Delete</button></td></tr>`).join('')||'<tr><td colspan="5" class="muted">No expenses recorded.</td></tr>';
+}
+$('expenseDate').value=new Date().toISOString().slice(0,10);
+$('saveExpense').onclick=()=>{
+ const amount=+$('expenseAmount').value;
+ if(!Number.isFinite(amount)||amount<=0){alert('Enter a valid expense amount.');return}
+ expenses.unshift({date:$('expenseDate').value,type:$('expenseType').value,amount,note:$('expenseNote').value.trim()});
+ persist();renderExpenses();$('expenseAmount').value='';$('expenseNote').value='';renderReports();alert('Expense saved.');
+};
+function deleteExpense(i){if(confirm('Delete this expense?')){expenses.splice(i,1);persist();renderExpenses();renderReports()}}
+function monthKey(date){return String(date||'').slice(0,7)}
+function billMatchesCategory(b,cat){return cat==='All'||(b.items||[]).some(x=>(x.category||'Other')===cat)}
+function drawBarChart(canvasId,labels,values){
+ const c=$(canvasId),ctx=c.getContext('2d'),w=c.clientWidth||600,h=220,dpr=window.devicePixelRatio||1;
+ c.width=w*dpr;c.height=h*dpr;ctx.scale(dpr,dpr);ctx.clearRect(0,0,w,h);
+ const max=Math.max(1,...values),left=42,bottom=30,top=12,plotH=h-top-bottom,plotW=w-left-12;
+ ctx.strokeStyle='#dbe3ed';ctx.fillStyle='#536579';ctx.font='11px Arial';
+ for(let i=0;i<=4;i++){let y=top+plotH*i/4;ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(w-10,y);ctx.stroke();ctx.fillText((max*(1-i/4)).toFixed(0),3,y+4)}
+ const slot=plotW/Math.max(1,labels.length),bw=Math.min(36,slot*.58);
+ values.forEach((v,i)=>{let bh=v/max*(plotH-5),x=left+i*slot+(slot-bw)/2,y=top+plotH-bh;ctx.fillStyle='#1769aa';ctx.fillRect(x,y,bw,bh);ctx.fillStyle='#26384a';ctx.textAlign='center';ctx.fillText(String(labels[i]).slice(0,10),x+bw/2,h-10)});
+}
+function renderReports(){
+ if(!$('reportMonth'))return;
+ const month=$('reportMonth').value||new Date().toISOString().slice(0,7),cat=$('reportCategory').value;
+ const selected=bills.filter(b=>monthKey(b.date)===month&&billMatchesCategory(b,cat));
+ const sales=selected.reduce((s,b)=>s+(Number.isFinite(+b.paidAmount)?(+b.paidAmount):(+b.total||0)),0),exp=expenses.filter(e=>monthKey(e.date)===month).reduce((s,e)=>s+(+e.amount||0),0);
+ $('reportSales').textContent=money(sales);$('reportCount').textContent=selected.length;$('reportExpenses').textContent=money(exp);$('reportNet').textContent=money(sales-exp);
+ const monthTotals={};bills.forEach(b=>{if(cat!=='All'&&!billMatchesCategory(b,cat))return;const k=monthKey(b.date);if(k)monthTotals[k]=(monthTotals[k]||0)+(Number.isFinite(+b.paidAmount)?(+b.paidAmount):(+b.total||0))});
+ const keys=Object.keys(monthTotals).sort().slice(-12);drawBarChart('monthChart',keys.length?keys:['No sales'],keys.length?keys.map(k=>monthTotals[k]):[0]);
+ const cats=['Tractor','Car','Motorcycle','Other'],catTotals=cats.map(c=>bills.filter(b=>monthKey(b.date)===month&&b.items?.some(x=>(x.category||'Other')===c)).reduce((s,b)=>s+(Number.isFinite(+b.paidAmount)?(+b.paidAmount):(+b.total||0)),0));
+ drawBarChart('categoryChart',cats,catTotals);
+}
+$('reportMonth').value=new Date().toISOString().slice(0,7);
+$('reportMonth').onchange=renderReports;$('reportCategory').onchange=renderReports;
+window.addEventListener('resize',()=>{if(!$('reports').classList.contains('hidden'))renderReports()});
+
+try{tabs();loadSettings();renderAll()}catch(appError){document.body.insertAdjacentHTML('afterbegin','<div style="padding:12px;background:#fee;color:#900;font-weight:bold">App startup error: '+String(appError.message||appError)+'</div>')}
+</script>
+</body></html>
