@@ -13,7 +13,8 @@ protected void onCreate(Bundle savedInstanceState) {
     storage = getSharedPreferences("HarshikaData", MODE_PRIVATE);
 
     webView = new WebView(this);
-
+ 
+webView.setWebViewClient(new android.webkit.WebViewClient());
     WebSettings settings = webView.getSettings();
     settings.setJavaScriptEnabled(true);
     settings.setDomStorageEnabled(true);
