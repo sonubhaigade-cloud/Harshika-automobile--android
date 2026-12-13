@@ -355,18 +355,43 @@ function printInvoice(b){
   const wa=$('whatsappBillBtn');if(wa)wa.onclick=()=>shareInvoice(b);
   const pr=$('printBillBtn');if(pr)pr.onclick=()=>{try{window.print()}catch(e){alert('Printing is not supported in this HTML viewer. Open the file in Chrome to print or save as PDF.')}};
 }
-function shareInvoice(b){
- if(!b){alert('Please create or preview a bill first.');return}
- const lines=(b.items||[]).map((x,i)=>(i+1)+'. '+x.name+' × '+x.qty+' = '+money(x.qty*x.rate));
- const sv=b.services||{};
- if((sv.tractor||0)>0)lines.push('Tractor service: '+money(sv.tractor));
- if((sv.car||0)>0)lines.push('Car service: '+money(sv.car));
- if((sv.motorcycle||0)>0)lines.push('Motorcycle service: '+money(sv.motorcycle));
- const paid=Number(b.paidAmount||0),balance=Math.max(0,Number(b.total||0)-paid);
- const msg=[settings.name||'HARSHIKA AUTOMOBILE','Invoice: '+(b.no||''),'Date: '+formatDate(b.date),'Customer: '+(b.customer||'Walk-in'),b.mobile?'Mobile: '+b.mobile:'',b.vehicleCategory||b.vehicleModel?'Vehicle: '+[b.vehicleCategory,b.vehicleModel,b.vehicleNumber].filter(Boolean).join(' '):'',b.vehicleKm!==undefined&&b.vehicleKm!==''?'Vehicle KM: '+b.vehicleKm:'','',...lines,'','Subtotal: '+money(b.sub),'GST: '+money(b.tax),'Discount: '+money(b.discount),'Grand Total: '+money(b.total),'Paid Amount: '+money(paid),'Balance Due: '+money(balance),'','Thank you!'].filter(Boolean).join('\n');
- const url='https://wa.me/?text='+encodeURIComponent(msg);
- const win=window.open(url,'_blank');
- if(!win)window.location.href=url;
+async function shareInvoice(b){
+ if(!b){
+  alert('Please create or preview a bill first.');
+  return;
+ }
+
+ const bill=$('invoicePrint').querySelector('.paper-bill');
+
+ if(!bill){
+  alert('Please preview the bill first.');
+  return;
+ }
+
+ if(!window.html2canvas){
+  alert('Image converter is not loaded. Please reload the app.');
+  return;
+ }
+
+ try{
+  const canvas=await html2canvas(bill,{
+   scale:2,
+   backgroundColor:'#ffffff'
+  });
+
+  const dataURL=canvas.toDataURL('image/jpeg',0.95);
+  const base64Image=dataURL.split(',')[1];
+
+  if(window.AndroidStorage &&
+     typeof AndroidStorage.shareJPG==='function'){
+    AndroidStorage.shareJPG(base64Image);
+   }else{
+    alert('Android image sharing is not available.');
+   }
+
+ }catch(error){
+  alert('Image sharing failed: '+error.message);
+ }
 }
 function makeBill(){let t=totals();if(!cart.length){alert('Add at least one item.');return null}return{no:$('billNo').value,date:$('billDate').value,customer:$('custName').value,mobile:$('custMobile').value,vehicleCategory:$('vehicleCategory').value,vehicleNumber:$('vehicleNumber').value,vehicleKm:$('vehicleKm').value,vehicleModel:$('vehicleModel').value,vehicleYear:$('vehicleYear').value,type:$('billType').value,items:cart.map(x=>({...x})),sub:t.sub,tax:t.tax,services:t.services,serviceSelected:{tractor:$('tractorServiceOn').checked,car:$('carServiceOn').checked,motorcycle:$('bikeServiceOn').checked},serviceTotal:t.serviceTotal,discount:t.disc,total:t.total,paidAmount:Math.min(t.total,Math.max(0,+$('paidAmount').value||0)),payment:$('payment').value}}
 $('savePrint').onclick=()=>{let b=makeBill();if(!b)return; if(!confirm('Finalize this bill and reduce stock for matched products?'))return;bills.unshift(b);b.items.forEach(x=>{if(x.productIndex!==null&&products[x.productIndex])products[x.productIndex].stock=Math.max(0,products[x.productIndex].stock-x.qty)});if(editingDraftId!==null)drafts=drafts.filter(d=>d.id!==editingDraftId);editingDraftId=null;persist();cart=[];renderAll();$('billNo').value=nextNo();printInvoice(b);$('custName').value='';$('custMobile').value='';$('paidAmount').value=0;$('vehicleCategory').value='';$('vehicleNumber').value='';$('vehicleKm').value='';$('vehicleModel').value='';$('vehicleYear').value='';$('discount').value=0;$('tractorService').value=0;$('carService').value=0;$('bikeService').value=0;$('tractorServiceOn').checked=false;$('carServiceOn').checked=false;$('bikeServiceOn').checked=false;updateServiceVisibility()};
