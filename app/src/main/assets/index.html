@@ -395,6 +395,8 @@ async function shareInvoice(b){
 }
 function makeBill(){let t=totals();if(!cart.length){alert('Add at least one item.');return null}return{no:$('billNo').value,date:$('billDate').value,customer:$('custName').value,mobile:$('custMobile').value,vehicleCategory:$('vehicleCategory').value,vehicleNumber:$('vehicleNumber').value,vehicleKm:$('vehicleKm').value,vehicleModel:$('vehicleModel').value,vehicleYear:$('vehicleYear').value,type:$('billType').value,items:cart.map(x=>({...x})),sub:t.sub,tax:t.tax,services:t.services,serviceSelected:{tractor:$('tractorServiceOn').checked,car:$('carServiceOn').checked,motorcycle:$('bikeServiceOn').checked},serviceTotal:t.serviceTotal,discount:t.disc,total:t.total,paidAmount:Math.min(t.total,Math.max(0,+$('paidAmount').value||0)),payment:$('payment').value}}
 $('savePrint').onclick=()=>{
+alert('Save button clicked!');
+ 
  try{
   let b=makeBill();
   if(!b)return;
