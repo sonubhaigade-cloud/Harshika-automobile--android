@@ -394,8 +394,65 @@ async function shareInvoice(b){
  }
 }
 function makeBill(){let t=totals();if(!cart.length){alert('Add at least one item.');return null}return{no:$('billNo').value,date:$('billDate').value,customer:$('custName').value,mobile:$('custMobile').value,vehicleCategory:$('vehicleCategory').value,vehicleNumber:$('vehicleNumber').value,vehicleKm:$('vehicleKm').value,vehicleModel:$('vehicleModel').value,vehicleYear:$('vehicleYear').value,type:$('billType').value,items:cart.map(x=>({...x})),sub:t.sub,tax:t.tax,services:t.services,serviceSelected:{tractor:$('tractorServiceOn').checked,car:$('carServiceOn').checked,motorcycle:$('bikeServiceOn').checked},serviceTotal:t.serviceTotal,discount:t.disc,total:t.total,paidAmount:Math.min(t.total,Math.max(0,+$('paidAmount').value||0)),payment:$('payment').value}}
-$('savePrint').onclick=()=>{let b=makeBill();if(!b)return; if(!confirm('Finalize this bill and reduce stock for matched products?'))return;bills.unshift(b);b.items.forEach(x=>{if(x.productIndex!==null&&products[x.productIndex])products[x.productIndex].stock=Math.max(0,products[x.productIndex].stock-x.qty)});if(editingDraftId!==null)drafts=drafts.filter(d=>d.id!==editingDraftId);editingDraftId=null;persist();cart=[];renderAll();$('billNo').value=nextNo();printInvoice(b);$('custName').value='';$('custMobile').value='';$('paidAmount').value=0;$('vehicleCategory').value='';$('vehicleNumber').value='';$('vehicleKm').value='';$('vehicleModel').value='';$('vehicleYear').value='';$('discount').value=0;$('tractorService').value=0;$('carService').value=0;$('bikeService').value=0;$('tractorServiceOn').checked=false;$('carServiceOn').checked=false;$('bikeServiceOn').checked=false;updateServiceVisibility()};
-$('printOnly').onclick=()=>{let b=makeBill();if(b)printInvoice(b)};
+$('savePrint').onclick=()=>{
+ try{
+  let b=makeBill();
+  if(!b)return;
+
+  if(!confirm('Finalize this bill and reduce stock for matched products?'))return;
+
+  bills.unshift(b);
+
+  b.items.forEach(x=>{
+   if(x.productIndex!==null && products[x.productIndex]){
+    products[x.productIndex].stock=Math.max(0,products[x.productIndex].stock-x.qty);
+   }
+  });
+
+  if(editingDraftId!==null){
+   drafts=drafts.filter(d=>d.id!==editingDraftId);
+  }
+
+  editingDraftId=null;
+  persist();
+
+  const saved=storageGet('ha_bills');
+  const check=JSON.parse(saved||'[]');
+
+  if(!check.some(x=>x.no===b.no)){
+   throw new Error('Bill could not be saved.');
+  }
+
+  cart=[];
+  renderAll();
+  $('billNo').value=nextNo();
+  printInvoice(b);
+
+  $('custName').value='';
+  $('custMobile').value='';
+  $('paidAmount').value=0;
+  $('vehicleCategory').value='';
+  $('vehicleNumber').value='';
+  $('vehicleKm').value='';
+  $('vehicleModel').value='';
+  $('vehicleYear').value='';
+  $('discount').value=0;
+  $('tractorService').value=0;
+  $('carService').value=0;
+  $('bikeService').value=0;
+  $('tractorServiceOn').checked=false;
+  $('carServiceOn').checked=false;
+  $('bikeServiceOn').checked=false;
+
+  updateServiceVisibility();
+  alert('Bill saved successfully!');
+
+ }catch(error){
+  alert('Bill saving error: '+error.message);
+  console.error(error);
+ }
+};
+ $('printOnly').onclick=()=>{let b=makeBill();if(b)printInvoice(b)};
 $('saveDraft').onclick=()=>{
  let b=makeBill();if(!b)return;
  if(editingDraftId!==null){drafts=drafts.filter(d=>d.id!==editingDraftId)}
