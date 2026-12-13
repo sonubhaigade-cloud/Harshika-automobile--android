@@ -262,8 +262,42 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
 const $=id=>document.getElementById(id);
 // Storage adapter: some Android HTML viewers block localStorage for file:// pages.
 const memoryStore={};
-function storageGet(key){try{if(window.localStorage){const v=window.localStorage.getItem(key);if(v!==null)return v}}catch(e){}return Object.prototype.hasOwnProperty.call(memoryStore,key)?memoryStore[key]:null}
-function storageSet(key,value){memoryStore[key]=value;try{if(window.localStorage)window.localStorage.setItem(key,value)}catch(e){/* Keep the app usable for this session in restricted HTML viewers. */}}
+
+function storageGet(key){
+  try {
+    if(window.AndroidStorage){
+      const v=AndroidStorage.getData(key);
+      if(v!==null)return v;
+    }
+  }catch(e){}
+
+  try {
+    if(window.localStorage){
+      const v=window.localStorage.getItem(key);
+      if(v!==null)return v;
+    }
+  }catch(e){}
+
+  return Object.prototype.hasOwnProperty.call(memoryStore,key)
+    ? memoryStore[key] : null;
+}
+
+function storageSet(key,value){
+  memoryStore[key]=value;
+
+  try {
+    if(window.AndroidStorage){
+      AndroidStorage.saveData(key,String(value));
+      return;
+    }
+  }catch(e){}
+
+  try {
+    if(window.localStorage){
+      window.localStorage.setItem(key,value);
+    }
+  }catch(e){}
+}
 function loadStore(key,fallback){try{const raw=storageGet(key);return raw?JSON.parse(raw):fallback}catch(e){return fallback}}
 let products=loadStore('ha_products',[]);
 let bills=loadStore('ha_bills',[]);
