@@ -284,22 +284,13 @@ function storageGet(key){
     ? memoryStore[key] : null;
 }
 
-function storageSet(key,value){
-  memoryStore[key]=value;
-
-  try {
-    if(window.AndroidStorage){
-      AndroidStorage.saveData(key,String(value));
-      return;
-    }
-  }catch(e){}
-
-  try {
-    if(window.localStorage){
-      window.localStorage.setItem(key,value);
-    }
-  }catch(e){}
+function storageSet(key,value){ memoryStore[key]=value;
+try { if(window.AndroidStorage){ AndroidStorage.saveData(key,String(value));
+const check=AndroidStorage.getData(key);
+  if(check===String(value)) return;
 }
+}catch(e){ console.error('Android storage error:',e); }
+try { if(window.localStorage){ window.localStorage.setItem(key,String(value)); } }catch(e){ console.error('Local storage error:',e); } }
 function loadStore(key,fallback){try{const raw=storageGet(key);return raw?JSON.parse(raw):fallback}catch(e){return fallback}}
 let products=loadStore('ha_products',[]);
 let bills=loadStore('ha_bills',[]);
