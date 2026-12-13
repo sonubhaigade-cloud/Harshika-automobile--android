@@ -14,7 +14,21 @@ protected void onCreate(Bundle savedInstanceState) {
 
     webView = new WebView(this);
  
-webView.setWebViewClient(new android.webkit.WebViewClient());
+webView.setWebViewClient(new android.webkit.WebViewClient(){
+    @Override
+    public boolean shouldOverrideUrlLoading(WebView view, String url){
+        if(url.startsWith("whatsapp://")){
+            try{
+                Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+                startActivity(intent);
+            }catch(Exception e){
+                e.printStackTrace();
+            }
+            return true;
+        }
+        return false;
+    }
+});
     WebSettings settings = webView.getSettings();
     settings.setJavaScriptEnabled(true);
     settings.setDomStorageEnabled(true);
