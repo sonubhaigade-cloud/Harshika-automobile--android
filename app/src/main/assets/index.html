@@ -266,24 +266,49 @@ const $=id=>document.getElementById(id);
 const memoryStore={};
 
 function storageGet(key){
+  let androidValue = null;
+  let localValue = null;
+
   try {
     if(window.AndroidStorage){
-      const v=AndroidStorage.getData(key);
-      if(v!==null)return v;
+      androidValue = AndroidStorage.getData(key);
     }
-  }catch(e){}
+  } catch(e) {}
 
   try {
     if(window.localStorage){
-      const v=window.localStorage.getItem(key);
-      if(v!==null)return v;
+      localValue = window.localStorage.getItem(key);
     }
-  }catch(e){}
+  } catch(e) {}
+
+  if(key === 'ha_bills'){
+    try {
+      const a = JSON.parse(androidValue || 'null');
+      const l = JSON.parse(localValue || 'null');
+
+      if(Array.isArray(a) && Array.isArray(l)){
+        return JSON.stringify(
+          a.length >= l.length ? a : l
+        );
+      }
+
+      if(Array.isArray(a)) return JSON.stringify(a);
+      if(Array.isArray(l)) return JSON.stringify(l);
+
+    } catch(e) {}
+  }
+
+  if(androidValue !== null && androidValue !== '') {
+    return androidValue;
+  }
+
+  if(localValue !== null && localValue !== '') {
+    return localValue;
+  }
 
   return Object.prototype.hasOwnProperty.call(memoryStore,key)
     ? memoryStore[key] : null;
 }
-
 function storageSet(key,value){ memoryStore[key]=value;
 try { if(window.AndroidStorage){ AndroidStorage.saveData(key,String(value));
 const check=AndroidStorage.getData(key);
