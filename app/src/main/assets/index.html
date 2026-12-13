@@ -357,46 +357,49 @@ function printInvoice(b){
   const pr=$('printBillBtn');if(pr)pr.onclick=()=>{try{if(window.AndroidBridge&&AndroidBridge.printBill){AndroidBridge.printBill()}else{window.print()}}catch(e){alert('Printing is not available on this device.')}};
 }
 async function shareInvoice(b){
- if(!b){alert('Please create or preview a bill first.');return}
+ if(!b){
+  alert('Please create or preview a bill first.');
+  return;
+ }
 
  const bill=$('invoicePrint').querySelector('.paper-bill');
- if(!bill){alert('Please preview the bill first.');return}
+
+ if(!bill){
+  alert('Please preview the bill first.');
+  return;
+ }
 
  if(!window.html2canvas){
-  alert('Image converter is not loaded. Please wait or reload the app.');
+  alert('Image converter is not loaded. Please reload the app.');
   return;
  }
 
  try{
-  const canvas=await html2canvas(bill,{scale:2,backgroundColor:'#ffffff'});
-  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.95));
+  const canvas=await html2canvas(bill,{
+   scale:2,
+   backgroundColor:'#ffffff'
+  });
 
-  if(!blob){
-   alert('Could not create bill image.');
-   return;
-  }
+  const dataURL=canvas.toDataURL('image/jpeg',0.95);
+  const base64Image=dataURL.split(',')[1];
 
-  const file=new File([blob],'Harshika-Bill-'+b.no+'.jpg',{type:'image/jpeg'});
+  if(window.AndroidStorage &&
+     typeof AndroidStorage.shareJPG==='function'){
 
-  if(navigator.share && navigator.canShare && navigator.canShare({files:[file]})){
-   await navigator.share({
-    files:[file],
-    title:'Harshika Automobile Bill',
-    text:'Thank you for visiting Harshika Automobile.'
-   });
+   AndroidStorage.shareJPG(base64Image);
+
   }else{
    const link=document.createElement('a');
-   link.href=URL.createObjectURL(blob);
+   link.href=dataURL;
    link.download='Harshika-Bill-'+b.no+'.jpg';
    link.click();
-   setTimeout(()=>URL.revokeObjectURL(link.href),3000);
-   alert('Bill JPG saved. You can now share it on WhatsApp.');
+   alert('Bill JPG downloaded.');
   }
 
  }catch(error){
   alert('Image sharing failed: '+error.message);
  }
- }
+}
 function makeBill(){let t=totals();if(!cart.length){alert('Add at least one item.');return null}return{no:$('billNo').value,date:$('billDate').value,customer:$('custName').value,mobile:$('custMobile').value,vehicleCategory:$('vehicleCategory').value,vehicleNumber:$('vehicleNumber').value,vehicleKm:$('vehicleKm').value,vehicleModel:$('vehicleModel').value,vehicleYear:$('vehicleYear').value,type:$('billType').value,items:cart.map(x=>({...x})),sub:t.sub,tax:t.tax,services:t.services,serviceSelected:{tractor:$('tractorServiceOn').checked,car:$('carServiceOn').checked,motorcycle:$('bikeServiceOn').checked},serviceTotal:t.serviceTotal,discount:t.disc,total:t.total,paidAmount:Math.min(t.total,Math.max(0,+$('paidAmount').value||0)),payment:$('payment').value}}
 $('savePrint').onclick=()=>{let b=makeBill();if(!b)return; if(!confirm('Finalize this bill and reduce stock for matched products?'))return;bills.unshift(b);b.items.forEach(x=>{if(x.productIndex!==null&&products[x.productIndex])products[x.productIndex].stock=Math.max(0,products[x.productIndex].stock-x.qty)});if(editingDraftId!==null)drafts=drafts.filter(d=>d.id!==editingDraftId);editingDraftId=null;persist();cart=[];renderAll();$('billNo').value=nextNo();printInvoice(b);$('custName').value='';$('custMobile').value='';$('paidAmount').value=0;$('vehicleCategory').value='';$('vehicleNumber').value='';$('vehicleKm').value='';$('vehicleModel').value='';$('vehicleYear').value='';$('discount').value=0;$('tractorService').value=0;$('carService').value=0;$('bikeService').value=0;$('tractorServiceOn').checked=false;$('carServiceOn').checked=false;$('bikeServiceOn').checked=false;updateServiceVisibility()};
 $('printOnly').onclick=()=>{let b=makeBill();if(b)printInvoice(b)};
