@@ -522,6 +522,18 @@ $('reportMonth').value=new Date().toISOString().slice(0,7);
 $('reportMonth').onchange=renderReports;$('reportCategory').onchange=renderReports;
 window.addEventListener('resize',()=>{if(!$('reports').classList.contains('hidden'))renderReports()});
 
-try{tabs();loadSettings();renderAll()}catch(appError){document.body.insertAdjacentHTML('afterbegin','<div style="padding:12px;background:#fee;color:#900;font-weight:bold">App startup error: '+String(appError.message||appError)+'</div>')}
+try {
+  tabs();
+  loadSettings();
+  renderAll();
+} catch (appError) {
+  document.body.insertAdjacentHTML(
+    'afterbegin',
+    '<div style="padding:12px;background:#fee;color:#900;font-weight:bold">STARTUP ERROR: ' +
+    String(appError.stack || appError.message || appError) +
+    '</div>'
+  );
+}
 </script>
-</body></html>
+</body>
+</html>
