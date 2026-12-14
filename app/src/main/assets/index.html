@@ -187,7 +187,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
 </section>
 
 <section id="history" class="hidden">
- <div class="card"><h2>Saved bills</h2><div class="itemlist"><table><thead><tr><th>Invoice</th><th>Date</th><th>Customer</th><th>Total</th><th>Mode</th></tr></thead><tbody id="historyRows"></tbody></table></div><p class="muted">Bills are stored on this device/browser.</p></div>
+ <div class="card"><h2>Saved bills</h2><div class="itemlist"><table><thead><tr><th>Invoice</th><th>Date</th><th>Customer</th><th>Total</th><th>Mode</th><th>Action</th></tr></thead><tbody id="historyRows"></tbody></table></div><p class="muted">Bills are stored on this device/browser.</p></div>
 </section>
 
 <section id="purchases" class="hidden">
@@ -426,18 +426,28 @@ function refreshStockSelect(){
  s.innerHTML='<option value="">-- Select product --</option>'+list.map(p=>`<option value="${p._i}">${esc(p.name)} (Stock: ${p.stock})</option>`).join('');
  if(list.some(p=>String(p._i)===old))s.value=old;
 }
-$('stockCategory').onchange=refreshStockSelect;
-$('stockFilter').onchange=renderProducts;
-$('stockSearch').oninput=renderProducts;
-$('addStock').onclick=()=>{
- let i=$('stockProduct').value, qty=+$('stockAddQty').value;
- if(i===''||!Number.isInteger(qty)||qty<=0){alert('Select a product and enter a valid quantity.');return}
- products[+i].stock=(+products[+i].stock||0)+qty;
- persist();renderAll();$('stockAddQty').value=1;
- alert('Stock quantity updated successfully.');
-};
-function deleteProduct(i){if(confirm('Delete this product?')){products.splice(i,1);persist();renderAll()}}
-function renderHistory(){$('historyRows').innerHTML=bills.map(b=>`<tr><td>${esc(b.no)}</td><td>${esc(formatDate(b.date))}</td><td>${esc(b.customer||'Walk-in')}</td><td>${money(b.total)}</td><td>${esc(b.payment)}</td></tr>`).join('')||'<tr><td colspan="5" class="muted">No bills saved yet.</td></tr>'}
+$('stockCategory').onchange=refreshStockSelect;function renderHistory(){
+$('historyRows').innerHTML=bills.map((b,i)=>`
+
+ <tr>
+  <td>${esc(b.no)}</td>
+  <td>${esc(formatDate(b.date))}</td>
+  <td>${esc(b.customer||'Walk-in')}</td>
+  <td>${money(b.total)}</td>
+  <td>${esc(b.payment)}</td>
+  <td>
+   <button class="primary" onclick="viewHistoryBill(${i})">View Bill</button>
+  </td>
+ </tr>
+ `).join('')||'<tr><td colspan="6" class="muted">No bills saved yet.</td></tr>';
+}function viewHistoryBill(i){
+const b=bills[i];
+if(!b){
+alert('Bill not found.');
+return;
+}
+printInvoice(b);
+}
 function renderDrafts(){$('draftRows').innerHTML=drafts.map(d=>`<tr><td>${esc(d.no)}</td><td>${esc(formatDate(d.date))}</td><td>${esc(d.customer||'Walk-in')}</td><td>${money(d.total)}</td><td><button class="secondary" onclick="openDraft('${d.id}')">Open / Edit</button> <button class="danger" onclick="deleteDraft('${d.id}')">Delete</button></td></tr>`).join('')||'<tr><td colspan="5" class="muted">No draft bills saved.</td></tr>'}
 function renderAll(){refreshSelect();renderProducts();refreshStockSelect();renderHistory();renderDrafts();renderCart();renderPurchases();renderExpenses();renderReports()}
 $('saveSettings').onclick=()=>{settings={name:$('shopName').value,address:$('shopAddress').value,phone:$('shopPhone').value,gst:$('shopGst').value};persist();alert('Shop details saved.')};
