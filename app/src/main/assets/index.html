@@ -71,7 +71,15 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
  #invoicePrint:not(.hidden){display:block!important;max-width:780px;margin:14px auto;background:#fff}
 }
 </style>
- <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script>
+window.onerror = function(message, source, line, column, error) {
+  document.body.insertAdjacentHTML(
+    'afterbegin',
+    '<div style="background:red;color:white;padding:15px;">JAVASCRIPT ERROR: ' +
+    message + ' | Line: ' + line + '</div>'
+  );
+};
+</script>
 </head>
 <body>
 <header>
