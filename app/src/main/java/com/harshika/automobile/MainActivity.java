@@ -1,5 +1,5 @@
  package com.harshika.automobile;
-import android.app.Activity; import android.os.Bundle; import android.webkit.WebView; import android.webkit.WebSettings; import android.webkit.JavascriptInterface; import android.content.SharedPreferences; import android.content.Intent; import android.net.Uri; import android.util.Base64;
+import android.app.Activity; import android.os.Bundle; import android.webkit.WebView; import android.webkit.WebSettings;  import android.webkit.WebChromeClient; import android.webkit.JavascriptInterface; import android.content.SharedPreferences; import android.content.Intent; import android.net.Uri; import android.util.Base64;
 import androidx.core.content.FileProvider;
 import android.app.DownloadManager;
 import android.os.Environment;
@@ -33,7 +33,7 @@ webView.setWebViewClient(new android.webkit.WebViewClient(){
         return false;
     }
 });
-
+webView.setWebChromeClient(new WebChromeClient());
  webView.setDownloadListener((url, userAgent, contentDisposition, mimeType, contentLength) -> {
     try {
         DownloadManager.Request request =
