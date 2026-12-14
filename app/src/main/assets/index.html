@@ -363,6 +363,7 @@ function printInvoice(b){
   const pr=$('printBillBtn');if(pr)pr.onclick=()=>{try{window.print()}catch(e){alert('Printing is not supported in this HTML viewer. Open the file in Chrome to print or save as PDF.')}};
 }
 async function shareInvoice(b){
+ alert('WhatsApp sharing function started');
  if(!b){
   alert('Please create or preview a bill first.');
   return;
