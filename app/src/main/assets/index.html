@@ -402,8 +402,58 @@ alert(
 );
 
 cart=[];renderAll();$('billNo').value=nextNo();printInvoice(b);$('custName').value='';$('custMobile').value='';$('paidAmount').value=0;$('vehicleCategory').value='';$('vehicleNumber').value='';$('vehicleKm').value='';$('vehicleModel').value='';$('vehicleYear').value='';$('discount').value=0;$('tractorService').value=0;$('carService').value=0;$('bikeService').value=0;$('tractorServiceOn').checked=false;$('carServiceOn').checked=false;$('bikeServiceOn').checked=false;updateServiceVisibility()};
-$('printOnly').onclick=()=>{let b=makeBill();if(b)printInvoice(b)};)=>{let b=makeBill();if(!b)return; if(!confirm('Finalize this bill and reduce stock for matched products?'))return;bills.unshift(b);b.items.forEach(x=>{if(x.productIndex!==null&&products[x.productIndex])products[x.productIndex].stock=Math.max(0,products[x.productIndex].stock-x.qty)});if(editingDraftId!==null)drafts=drafts.filter(d=>d.id!==editingDraftId);
-$('saveDraft').onclick=()=>{
+$('savePrint').onclick=()=>{
+ let b=makeBill();
+ if(!b)return;
+
+ if(!confirm('Finalize this bill and reduce stock for matched products?'))return;
+
+ bills.unshift(b);
+
+ b.items.forEach(x=>{
+  if(x.productIndex!==null&&products[x.productIndex]){
+   products[x.productIndex].stock=Math.max(0,products[x.productIndex].stock-x.qty);
+  }
+ });
+
+ if(editingDraftId!==null){
+  drafts=drafts.filter(d=>d.id!==editingDraftId);
+ }
+
+ editingDraftId=null;
+ persist();
+ cart=[];
+ renderAll();
+
+ $('billNo').value=nextNo();
+ printInvoice(b);
+
+ $('custName').value='';
+ $('custMobile').value='';
+ $('paidAmount').value=0;
+ $('vehicleCategory').value='';
+ $('vehicleNumber').value='';
+ $('vehicleKm').value='';
+ $('vehicleModel').value='';
+ $('vehicleYear').value='';
+ $('discount').value=0;
+
+ $('tractorService').value=0;
+ $('carService').value=0;
+ $('bikeService').value=0;
+
+ $('tractorServiceOn').checked=false;
+ $('carServiceOn').checked=false;
+ $('bikeServiceOn').checked=false;
+
+ updateServiceVisibility();
+};
+
+$('printOnly').onclick=()=>{
+ let b=makeBill();
+ if(b)printInvoice(b);
+};
+ $('saveDraft').onclick=()=>{
  let b=makeBill();if(!b)return;
  if(editingDraftId!==null){drafts=drafts.filter(d=>d.id!==editingDraftId)}
  b.id='DRAFT-'+Date.now();
