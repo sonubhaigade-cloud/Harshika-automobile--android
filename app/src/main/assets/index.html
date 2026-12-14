@@ -263,24 +263,17 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
 const $=id=>document.getElementById(id);
 // Storage adapter: some Android HTML viewers block localStorage for file:// pages.
 const memoryStore={};
-function storageGet(key){
-  try{
-    if(window.AndroidStorage){
-      const v=AndroidStorage.getData(key);
-      if(v!==null && v!=='') return v;
-    }
-  }catch(e){}
-
-  try{
-    if(window.localStorage){
-      const v=localStorage.getItem(key);
-      if(v!==null && v!=='') return v;
-    }
-  }catch(e){}
-
-  return Object.prototype.hasOwnProperty.call(memoryStore,key)
-    ? memoryStore[key] : null;
+function storageGet(key){ let androidValue=null; let localValue=null;
+try{ if(window.AndroidStorage){ androidValue=AndroidStorage.getData(key); } }catch(e){}
+try{ if(window.localStorage){ localValue=localStorage.getItem(key); } }catch(e){}
+if(key==='ha_bills'){ try{ const a=JSON.parse(androidValue||'[]'); const l=JSON.parse(localValue||'[]');
+if(Array.isArray(a)&&Array.isArray(l)){
+    return JSON.stringify(a.length>=l.length?a:l);
+  }
+}catch(e){}
 }
+if(androidValue!==null&&androidValue!=='')return androidValue; if(localValue!==null&&localValue!=='')return localValue;
+return Object.prototype.hasOwnProperty.call(memoryStore,key) ? memoryStore[key] : null; }
 
 function storageSet(key,value){
   memoryStore[key]=String(value);
@@ -296,8 +289,14 @@ function storageSet(key,value){
       localStorage.setItem(key,String(value));
     }
   }catch(e){}
+}function loadStore(key,fallback){
+  try{
+    const raw=storageGet(key);
+    return raw?JSON.parse(raw):fallback;
+  }catch(e){
+    return fallback;
+  }
 }
-function loadStore(key,fallback){try{const raw=storageGet(key);return raw?JSON.parse(raw):fallback}catch(e){return fallback}}
 let products=loadStore('ha_products',[]);
 let bills=loadStore('ha_bills',[]);
 let drafts=loadStore('ha_drafts',[]);
