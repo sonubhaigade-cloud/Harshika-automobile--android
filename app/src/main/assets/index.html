@@ -359,7 +359,14 @@ function printInvoice(b){
   const printBox=$('invoicePrint');
   printBox.classList.remove('hidden');
   try{printBox.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){printBox.scrollIntoView()}
-  const wa=$('whatsappBillBtn');if(wa)wa.onclick=()=>shareInvoice(b);
+  const wa=$('whatsappBillBtn');
+
+if(wa){
+ wa.addEventListener('click',function(){
+  alert('WhatsApp button is connected!');
+  shareInvoice(b);
+ });
+}
   const pr=$('printBillBtn');if(pr)pr.onclick=()=>{try{window.print()}catch(e){alert('Printing is not supported in this HTML viewer. Open the file in Chrome to print or save as PDF.')}};
 }
 async function shareInvoice(b){
