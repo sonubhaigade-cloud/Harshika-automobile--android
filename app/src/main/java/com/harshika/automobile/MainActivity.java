@@ -1,6 +1,10 @@
  package com.harshika.automobile;
 import android.app.Activity; import android.os.Bundle; import android.webkit.WebView; import android.webkit.WebSettings; import android.webkit.JavascriptInterface; import android.content.SharedPreferences; import android.content.Intent; import android.net.Uri; import android.util.Base64;
 import androidx.core.content.FileProvider;
+import android.app.DownloadManager;
+import android.os.Environment;
+import android.webkit.DownloadListener;
+
 import java.io.File; import java.io.FileOutputStream;
 public class MainActivity extends Activity {
 WebView webView;
@@ -29,6 +33,36 @@ webView.setWebViewClient(new android.webkit.WebViewClient(){
         return false;
     }
 });
+
+ webView.setDownloadListener((url, userAgent, contentDisposition, mimeType, contentLength) -> {
+    try {
+        DownloadManager.Request request =
+            new DownloadManager.Request(Uri.parse(url));
+
+        request.setMimeType(mimeType);
+        request.addRequestHeader("User-Agent", userAgent);
+        request.setTitle("Harshika Automobile Backup");
+        request.setDescription("Downloading backup file");
+
+        request.setNotificationVisibility(
+            DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED
+        );
+
+        request.setDestinationInExternalPublicDir(
+            Environment.DIRECTORY_DOWNLOADS,
+            "harshika-automobile-backup.json"
+        );
+
+        DownloadManager manager =
+            (DownloadManager) getSystemService(DOWNLOAD_SERVICE);
+
+        manager.enqueue(request);
+
+    } catch (Exception e) {
+        e.printStackTrace();
+    }
+});
+
     WebSettings settings = webView.getSettings();
     settings.setJavaScriptEnabled(true);
     settings.setDomStorageEnabled(true);
