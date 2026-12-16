@@ -323,7 +323,50 @@ function tabs(){document.querySelectorAll('nav button').forEach(b=>b.onclick=()=
 function refreshSelect(){let s=$('productSelect');s.innerHTML='<option value="">-- Select item --</option>'+products.map((p,i)=>`<option value="${i}">${esc(p.category||'Tractor')} · ${esc(p.name)} (${p.stock} in stock)</option>`).join('')}
 $('productSelect').onchange=()=>{let p=products[+$('productSelect').value];if(p){$('manualName').value=p.name;$('rate').value=p.sell;$('gstRate').value=p.gst}};
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function addCart(){let idx=$('productSelect').value, p=idx===''?null:products[+idx], name=$('manualName').value.trim()||(p&&p.name),qty=+$('qty').value,rate=+$('rate').value;if(!name||qty<=0||rate<0||!Number.isFinite(rate)){alert('Enter item name, valid quantity and rate.');return}cart.push({name,category:p?(p.category||'Tractor'):'Other',qty,rate,gst:+$('gstRate').value,productIndex:p?+idx:null});$('manualName').value='';$('qty').value=1;$('rate').value='';$('productSelect').value='';renderCart()}
+function addCart(){
+let idx=$('productSelect').value;
+let p=idx===''?null:products[+idx];
+let name=$('manualName').value.trim()||(p&&p.name);
+let qty=+$('qty').value;
+let rate=+$('rate').value;
+
+if(!name||qty<=0||rate<0||!Number.isFinite(rate)){
+alert('Enter item name, valid quantity and rate.');
+return;
+}
+
+if(p){
+let available=Number(p.stock)||0;
+let alreadyInCart=cart
+.filter(x=>x.productIndex===+idx)
+.reduce((sum,x)=>sum+x.qty,0);
+
+if(available<=0){
+alert('This product is out of stock. Cannot add it to the bill.');
+return;
+}
+
+if(qty+alreadyInCart>available){
+alert('Insufficient stock! Available stock: '+(available-alreadyInCart));
+return;
+}
+}
+
+cart.push({
+name,
+category:p?(p.category||'Tractor'):'Other',
+qty,
+rate,
+gst:+$('gstRate').value,
+productIndex:p?+idx:null
+});
+
+$('manualName').value='';
+$('qty').value=1;
+$('rate').value='';
+$('productSelect').value='';
+renderCart();
+}
 function serviceCharges(){return{tractor:$('tractorServiceOn').checked?Math.max(0,+$('tractorService').value||0):0,car:$('carServiceOn').checked?Math.max(0,+$('carService').value||0):0,motorcycle:$('bikeServiceOn').checked?Math.max(0,+$('bikeService').value||0):0}}
 function updateServiceVisibility(){[['tractorServiceOn','tractorServiceBox','tractorService'],['carServiceOn','carServiceBox','carService'],['bikeServiceOn','bikeServiceBox','bikeService']].forEach(([check,box,input])=>{let on=$(check).checked;$(box).classList.toggle('hidden',!on);if(!on)$(input).value=0});renderCart()}
 function totals(){let sub=cart.reduce((a,x)=>a+x.qty*x.rate,0),tax=$('billType').value==='gst'?cart.reduce((a,x)=>a+x.qty*x.rate*x.gst/100,0):0,services=serviceCharges(),serviceTotal=services.tractor+services.car+services.motorcycle,disc=Math.max(0,+$('discount').value||0);return{sub,tax,services,serviceTotal,disc,total:Math.max(0,sub+tax+serviceTotal-disc)}}
