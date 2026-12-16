@@ -855,6 +855,25 @@ function renderReports(){
  if(!$('reportMonth'))return;
  const month=$('reportMonth').value||new Date().toISOString().slice(0,7),cat=$('reportCategory').value;
  const selected=bills.filter(b=>monthKey(b.date)===month&&billMatchesCategory(b,cat));
+ const reportRows=$('reportBillRows');
+
+if(reportRows){
+ reportRows.innerHTML=selected.map(b=>{
+  const i=bills.indexOf(b);
+  const paid=Number.isFinite(+b.paidAmount)?Math.max(0,+b.paidAmount):(+b.total||0);
+
+  return `
+   <tr>
+    <td>${esc(b.no)}</td>
+    <td>${esc(formatDate(b.date))}</td>
+    <td>${esc(b.customer||'Walk-in')}</td>
+    <td>${money(b.total)}</td>
+    <td>${money(paid)}</td>
+    <td><button class="primary" onclick="viewHistoryBill(${i})">View Bill</button></td>
+   </tr>
+  `;
+ }).join('')||'<tr><td colspan="6">No bills found.</td></tr>';
+}
  const sales=selected.reduce((s,b)=>s+(Number.isFinite(+b.paidAmount)?(+b.paidAmount):(+b.total||0)),0),exp=expenses.filter(e=>monthKey(e.date)===month).reduce((s,e)=>s+(+e.amount||0),0);
  $('reportSales').textContent=money(sales);$('reportCount').textContent=selected.length;$('reportExpenses').textContent=money(exp);$('reportNet').textContent=money(sales-exp);
  const monthTotals={};bills.forEach(b=>{if(cat!=='All'&&!billMatchesCategory(b,cat))return;const k=monthKey(b.date);if(k)monthTotals[k]=(monthTotals[k]||0)+(Number.isFinite(+b.paidAmount)?(+b.paidAmount):(+b.total||0))});
