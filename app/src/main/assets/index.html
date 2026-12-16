@@ -569,6 +569,17 @@ $('stockCategory').onchange=refreshStockSelect;
  }).join('')||
  '<tr><td colspan="8" class="muted">No bills saved yet.</td></tr>';
 }
+function viewHistoryBill(i){
+ const b=bills[i];
+
+ if(!b){
+  alert('Bill not found.');
+  return;
+ }
+
+ printInvoice(b);
+}
+
 function addHistoryPayment(i){
  const b=bills[i];
 
@@ -578,11 +589,7 @@ function addHistoryPayment(i){
  }
 
  const total=Number(b.total)||0;
-
- let paid=Number.isFinite(+b.paidAmount)
-  ?Math.max(0,+b.paidAmount)
-  :total;
-
+ const paid=Math.max(0,Number(b.paidAmount)||0);
  const balance=Math.max(0,total-paid);
 
  if(balance<=0){
@@ -608,14 +615,14 @@ function addHistoryPayment(i){
  }
 
  if(amount>balance){
-  alert('Payment cannot exceed remaining balance: '+money(balance));
+  alert('Payment cannot exceed remaining balance.');
   return;
  }
 
  b.paidAmount=paid+amount;
 
  b.paymentHistory=Array.isArray(b.paymentHistory)
-  ?b.paymentHistory:[ ];
+  ?b.paymentHistory:[];
 
  b.paymentHistory.push({
   amount:amount,
@@ -630,18 +637,6 @@ function addHistoryPayment(i){
   '\nTotal Paid: '+money(b.paidAmount)+
   '\nRemaining Balance: '+money(total-b.paidAmount)
  );
-}
-
- persist();
- renderHistory();
-
- alert(
-  'Payment saved successfully!'+
-  '\nTotal Paid: '+money(b.paidAmount)+
-  '\nRemaining Balance: '+money(total-b.paidAmount)
- );
-}
-printInvoice(b);
 }
 function renderDrafts(){$('draftRows').innerHTML=drafts.map(d=>`<tr><td>${esc(d.no)}</td><td>${esc(formatDate(d.date))}</td><td>${esc(d.customer||'Walk-in')}</td><td>${money(d.total)}</td><td><button class="secondary" onclick="openDraft('${d.id}')">Open / Edit</button> <button class="danger" onclick="deleteDraft('${d.id}')">Delete</button></td></tr>`).join('')||'<tr><td colspan="5" class="muted">No draft bills saved.</td></tr>'}
 function renderAll(){refreshSelect();renderProducts();refreshStockSelect();renderHistory();renderDrafts();renderCart();renderPurchases();renderExpenses();renderReports()}
