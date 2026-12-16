@@ -493,6 +493,70 @@ function makeBill(){
   payment:$('payment').value
  };
 }
+ $('savePrint').onclick=()=>{
+ let b=makeBill();
+ if(!b)return;
+
+ // Check stock before saving
+ let required={};
+
+ b.items.forEach(x=>{
+  if(x.productIndex!==null && x.productIndex!==undefined){
+   let i=x.productIndex;
+   required[i]=(required[i]||0)+Number(x.qty);
+  }
+ });
+
+ for(let i in required){
+  let available=Number(products[i].stock)||0;
+
+  if(available<required[i]){
+   alert('Insufficient stock for '+products[i].name+
+   '. Available: '+available+
+   ', Required: '+required[i]);
+   return;
+  }
+ }
+
+ if(!confirm('Finalize this bill and reduce stock?'))return;
+
+ // Deduct stock only after confirmation
+ for(let i in required){
+  products[i].stock-=required[i];
+ }
+
+ // Save bill
+ bills.unshift(b);
+ persist();
+
+ alert('Bill saved successfully!');
+
+ cart=[];
+ renderAll();
+
+ $('billNo').value=nextNo();
+ printInvoice(b);
+
+ $('custName').value='';
+ $('custMobile').value='';
+ $('paidAmount').value=0;
+ $('vehicleCategory').value='';
+ $('vehicleNumber').value='';
+ $('vehicleKm').value='';
+ $('vehicleModel').value='';
+ $('vehicleYear').value='';
+ $('discount').value=0;
+
+ $('tractorService').value=0;
+ $('carService').value=0;
+ $('bikeService').value=0;
+
+ $('tractorServiceOn').checked=false;
+ $('carServiceOn').checked=false;
+ $('bikeServiceOn').checked=false;
+
+ updateServiceVisibility();
+};
 function openDraft(id){
  let d=drafts.find(x=>x.id===id);if(!d)return;
  editingDraftId=id;cart=d.items.map(x=>({...x}));
