@@ -847,7 +847,12 @@ function renderReports(){
 }
 $('reportMonth').value=new Date().toISOString().slice(0,7);
 $('reportMonth').onchange=renderReports;$('reportCategory').onchange=renderReports;
-window.addEventListener('resize',()=>{if(!$('reports').classList.contains('hidden'))renderReports()});
+window.addEventListener('resize',()=>{
+ const reports=$('reports');
+ if(reports && !reports.classList.contains('hidden')){
+  renderReports();
+ }
+});
 
 try {
   tabs();
