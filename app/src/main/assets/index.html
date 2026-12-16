@@ -767,7 +767,27 @@ function addHistoryPayment(i){
   '\nRemaining Balance: '+money(total-b.paidAmount)
  );
 }
-function renderDrafts(){$('draftRows').innerHTML=drafts.map(d=>`<tr><td>${esc(d.no)}</td><td>${esc(formatDate(d.date))}</td><td>${esc(d.customer||'Walk-in')}</td><td>${money(d.total)}</td><td><button class="secondary" onclick="openDraft('${d.id}')">Open / Edit</button> <button class="danger" onclick="deleteDraft('${d.id}')">Delete</button></td></tr>`).join('')||'<tr><td colspan="5" class="muted">No draft bills saved.</td></tr>'}
+function renderDrafts(){
+ const draftRows=$('draftRows');
+
+ if(!draftRows){
+  console.warn('Draft rows element not found. Skipping drafts.');
+  return;
+ }
+
+ draftRows.innerHTML=drafts.map(d=>`
+ <tr>
+  <td>${esc(d.no)}</td>
+  <td>${esc(formatDate(d.date))}</td>
+  <td>${esc(d.customer||'Walk-in')}</td>
+  <td>${money(d.total)}</td>
+  <td>
+   <button class="secondary" onclick="openDraft('${d.id}')">Open / Edit</button>
+   <button class="danger" onclick="deleteDraft('${d.id}')">Delete</button>
+  </td>
+ </tr>
+ `).join('')||'<tr><td colspan="5" class="muted">No draft bills saved.</td></tr>';
+}
 function renderAll(){refreshSelect();renderProducts();refreshStockSelect();renderHistory();renderDrafts();renderCart();renderPurchases();renderExpenses();renderReports()}
 $('saveSettings').onclick=()=>{settings={name:$('shopName').value,address:$('shopAddress').value,phone:$('shopPhone').value,gst:$('shopGst').value};persist();alert('Shop details saved.')};
 function loadSettings(){ $('shopName').value=settings.name||'HARSHIKA AUTOMOBILE';$('shopAddress').value=settings.address||'Buldana, Maharashtra';$('shopPhone').value=settings.phone||'8668601708';$('shopGst').value=settings.gst||''}
