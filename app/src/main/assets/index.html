@@ -411,33 +411,45 @@ async function shareInvoice(b){
   alert('Image sharing failed: '+error.message);
  }
 }
-function makeBill(){let t=totals();if(!cart.length){alert('Add at least one item.');return null}return{no:$('billNo').value,date:$('billDate').value,customer:$('custName').value,mobile:$('custMobile').value,vehicleCategory:$('vehicleCategory').value,vehicleNumber:$('vehicleNumber').value,vehicleKm:$('vehicleKm').value,vehicleModel:$('vehicleModel').value,vehicleYear:$('vehicleYear').value,type:$('billType').value,items:cart.map(x=>({...x})),sub:t.sub,tax:t.tax,services:t.services,serviceSelected:{tractor:$('tractorServiceOn').checked,car:$('carServiceOn').checked,motorcycle:$('bikeServiceOn').checked},serviceTotal:t.serviceTotal,discount:t.disc,total:t.total,paidAmount:Math.min(t.total,Math.max(0,+$('paidAmount').value||0)),payment:$('payment').value}}
-$('savePrint').onclick=()=>{
- let b=makeBill();
- if(!b)return;
- if(!confirm('Finalize this bill and reduce stock for matched products?'))return;
- bills.unshift(b);
-persist();
+function makeBill(){
+ let t=totals();
 
-alert(
-  'Bills in memory: ' + bills.length +
-  '\nSaved data: ' + (storageGet('ha_bills') ? 'YES' : 'NO')
-);
+ let serviceSelected={
+  tractor:$('tractorServiceOn').checked,
+  car:$('carServiceOn').checked,
+  motorcycle:$('bikeServiceOn').checked
+ };
 
-cart=[];renderAll();$('billNo').value=nextNo();printInvoice(b);$('custName').value='';$('custMobile').value='';$('paidAmount').value=0;$('vehicleCategory').value='';$('vehicleNumber').value='';$('vehicleKm').value='';$('vehicleModel').value='';$('vehicleYear').value='';$('discount').value=0;$('tractorService').value=0;$('carService').value=0;$('bikeService').value=0;$('tractorServiceOn').checked=false;$('carServiceOn').checked=false;$('bikeServiceOn').checked=false;updateServiceVisibility()};
+ let hasService=Object.values(serviceSelected).some(Boolean);
 
+ if(!cart.length && !hasService){
+  alert('Please add a spare part or select a service.');
+  return null;
+ }
 
-$('printOnly').onclick=()=>{
- let b=makeBill();
- if(b)printInvoice(b);
-};
- $('saveDraft').onclick=()=>{
- let b=makeBill();if(!b)return;
- if(editingDraftId!==null){drafts=drafts.filter(d=>d.id!==editingDraftId)}
- b.id='DRAFT-'+Date.now();
- drafts.unshift(b);editingDraftId=b.id;persist();renderAll();
- alert('Draft saved. You can open it later from Draft Bills.');
-};
+ return{
+  no:$('billNo').value,
+  date:$('billDate').value,
+  customer:$('custName').value,
+  mobile:$('custMobile').value,
+  vehicleCategory:$('vehicleCategory').value,
+  vehicleNumber:$('vehicleNumber').value,
+  vehicleKm:$('vehicleKm').value,
+  vehicleModel:$('vehicleModel').value,
+  vehicleYear:$('vehicleYear').value,
+  type:$('billType').value,
+  items:cart.map(x=>({...x})),
+  sub:t.sub,
+  tax:t.tax,
+  services:t.services,
+  serviceSelected:serviceSelected,
+  serviceTotal:t.serviceTotal,
+  discount:t.disc,
+  total:t.total,
+  paidAmount:Math.min(t.total,Math.max(0,+$('paidAmount').value||0)),
+  payment:$('payment').value
+ };
+}
 function openDraft(id){
  let d=drafts.find(x=>x.id===id);if(!d)return;
  editingDraftId=id;cart=d.items.map(x=>({...x}));
