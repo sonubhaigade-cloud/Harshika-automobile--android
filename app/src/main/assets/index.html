@@ -495,6 +495,7 @@ name,
 category:p?(p.category||'Tractor'):'Other',
 qty,
 rate,
+buy:p?(Number(p.buy)||0):0,
 gst:+$('gstRate').value,
 productIndex:p?+idx:null
 });
