@@ -919,55 +919,206 @@ function drawBarChart(canvasId,labels,values){
 }
 function renderReports(){
  if(!$('reportMonth'))return;
- const month=$('reportMonth').value||new Date().toISOString().slice(0,7),cat=$('reportCategory').value;
- const selected=bills.filter(b=>monthKey(b.date)===month&&billMatchesCategory(b,cat));
+
+ const month=$('reportMonth').value||new Date().toISOString().slice(0,7);
+ const cat=$('reportCategory').value;
+
+ const selected=bills.filter(b=>
+  monthKey(b.date)===month&&billMatchesCategory(b,cat)
+ );
+
  const reportRows=$('reportBillRows');
 
-if(reportRows){
- reportRows.innerHTML=selected.map(b=>{
-  const i=bills.indexOf(b);
-  const paid=Number.isFinite(+b.paidAmount)?Math.max(0,+b.paidAmount):(+b.total||0);
+ if(reportRows){
+  reportRows.innerHTML=selected.map(b=>{
+   const i=bills.indexOf(b);
+   const paid=Number.isFinite(+b.paidAmount)
+    ?Math.max(0,+b.paidAmount)
+    :(+b.total||0);
 
-  return `
-   <tr>
-    <td>${esc(b.no)}</td>
-    <td>${esc(formatDate(b.date))}</td>
-    <td>${esc(b.customer||'Walk-in')}</td>
-    <td>${money(b.total)}</td>
-    <td>${money(paid)}</td>
-    <td><button class="primary" onclick="viewHistoryBill(${i})">View Bill</button></td>
-   </tr>
-  `;
- }).join('')||'<tr><td colspan="6">No bills found.</td></tr>';
-}
- const sales=selected.reduce((s,b)=>s+(Number.isFinite(+b.paidAmount)?(+b.paidAmount):(+b.total||0)),0),exp=expenses.filter(e=>monthKey(e.date)===month).reduce((s,e)=>s+(+e.amount||0),0);
- $('reportSales').textContent=money(sales);$('reportCount').textContent=selected.length;$('reportExpenses').textContent=money(exp);$('reportNet').textContent=money(sales-exp);
- const monthTotals={};bills.forEach(b=>{if(cat!=='All'&&!billMatchesCategory(b,cat))return;const k=monthKey(b.date);if(k)monthTotals[k]=(monthTotals[k]||0)+(Number.isFinite(+b.paidAmount)?(+b.paidAmount):(+b.total||0))});
- const keys=Object.keys(monthTotals).sort().slice(-12);drawBarChart('monthChart',keys.length?keys:['No sales'],keys.length?keys.map(k=>monthTotals[k]):[0]);
- const cats=['Tractor','Car','Motorcycle','Other'],catTotals=cats.map(c=>bills.filter(b=>monthKey(b.date)===month&&b.items?.some(x=>(x.category||'Other')===c)).reduce((s,b)=>s+(Number.isFinite(+b.paidAmount)?(+b.paidAmount):(+b.total||0)),0));
- drawBarChart('categoryChart',cats,catTotals);
-}
-$('reportMonth').value=new Date().toISOString().slice(0,7);
-$('reportMonth').onchange=renderReports;$('reportCategory').onchange=renderReports;
-window.addEventListener('resize',()=>{
- const reports=$('reports');
- if(reports && !reports.classList.contains('hidden')){
-  renderReports();
+   return `
+    <tr>
+     <td>${esc(b.no)}</td>
+     <td>${esc(formatDate(b.date))}</td>
+     <td>${esc(b.customer||'Walk-in')}</td>
+     <td>${money(b.total)}</td>
+     <td>${money(paid)}</td>
+     <td><button class="primary" onclick="viewHistoryBill(${i})">View Bill</button></td>
+    </tr>
+   `;
+  }).join('')||'<tr><td colspan="6">No bills found.</td></tr>';
  }
-});
 
-try {
-  tabs();
-  loadSettings();
-  renderAll();
-} catch (appError) {
-  document.body.insertAdjacentHTML(
-    'afterbegin',
-    '<div style="padding:12px;background:#fee;color:#900;font-weight:bold">STARTUP ERROR: ' +
-    String(appError.stack || appError.message || appError) +
-    '</div>'
-  );
+ const sales=selected.reduce((s,b)=>
+  s+(Number.isFinite(+b.paidAmount)?(+b.paidAmount):(+b.total||0)),0
+ );
+
+ const exp=expenses.filter(e=>monthKey(e.date)===month)
+  .reduce((s,e)=>s+(+e.amount||0),0);
+
+ $('reportSales').textContent=money(sales);
+ $('reportCount').textContent=selected.length;
+ $('reportExpenses').textContent=money(exp);
+ $('reportNet').textContent=money(sales-exp);
+
+ // Calculate profit for a bill
+ function billProfit(b,category){
+  let partsProfit=0;
+  let serviceProfit=0;
+  let missingCost=0;
+  let revenue=0;
+
+  const items=Array.isArray(b.items)?b.items:[];
+
+  items.forEach(x=>{
+   if(category!=='All'&&(x.category||'Other')!==category)return;
+
+   const qty=Number(x.qty)||0;
+   const rate=Number(x.rate)||0;
+   revenue+=qty*rate;
+
+   if(x.buy===undefined||x.buy===null||x.buy===''){
+    missingCost++;
+   }else{
+    partsProfit+=(rate-(Number(x.buy)||0))*qty;
+   }
+  });
+
+  const services=b.services||{};
+
+  ['tractor','car','motorcycle'].forEach(key=>{
+   const serviceCategory=key==='motorcycle'?'Motorcycle':
+    key.charAt(0).toUpperCase()+key.slice(1);
+
+   if(category==='All'||category===serviceCategory){
+    const amount=Number(services[key])||0;
+    serviceProfit+=amount;
+    revenue+=amount;
+   }
+  });
+
+  // Apply bill discount proportionally
+  const discount=Math.max(0,Number(b.discount)||0);
+
+  if(revenue>0&&discount>0){
+   const ratio=Math.min(1,discount/revenue);
+   partsProfit-=partsProfit*ratio;
+   serviceProfit-=serviceProfit*ratio;
+  }
+
+  return {
+   parts:partsProfit,
+   service:serviceProfit,
+   total:partsProfit+serviceProfit,
+   missing:missingCost
+  };
+ }
+
+ // Selected month profit
+ let partsProfit=0;
+ let serviceProfit=0;
+ let missingCost=0;
+
+ selected.forEach(b=>{
+  const p=billProfit(b,cat);
+  partsProfit+=p.parts;
+  serviceProfit+=p.service;
+  missingCost+=p.missing;
+ });
+
+ const grossProfit=partsProfit+serviceProfit;
+
+ // Expenses are deducted from total profit.
+ // Category-specific reports use only expenses with matching category.
+ const profitExpenses=cat==='All'
+  ?exp
+  :expenses.filter(e=>
+    monthKey(e.date)===month&&e.category===cat
+   ).reduce((s,e)=>s+(+e.amount||0),0);
+
+ const netProfit=grossProfit-profitExpenses;
+
+ $('reportPartsProfit').textContent=money(partsProfit);
+ $('reportServiceProfit').textContent=money(serviceProfit);
+ $('reportGrossProfit').textContent=money(grossProfit);
+ $('reportProfitExpenses').textContent=money(profitExpenses);
+ $('reportNetProfit').textContent=money(netProfit);
+
+ $('profitNote').textContent=missingCost
+  ?missingCost+' spare-part item(s) have no saved purchase price. Profit is incomplete for those items.'
+  :'Profit calculated using saved purchase prices. GST is excluded.';
+
+ // Existing monthly sales chart
+ const monthTotals={};
+
+ bills.forEach(b=>{
+  if(cat!=='All'&&!billMatchesCategory(b,cat))return;
+
+  const k=monthKey(b.date);
+
+  if(k){
+   monthTotals[k]=(monthTotals[k]||0)+
+    (Number.isFinite(+b.paidAmount)?(+b.paidAmount):(+b.total||0));
+  }
+ });
+
+ const keys=Object.keys(monthTotals).sort().slice(-12);
+
+ drawBarChart(
+  'monthChart',
+  keys.length?keys:['No sales'],
+  keys.length?keys.map(k=>monthTotals[k]):[0]
+ );
+
+ // Existing category-wise sales chart
+ const cats=['Tractor','Car','Motorcycle','Other'];
+
+ const catTotals=cats.map(c=>
+  bills.filter(b=>
+   monthKey(b.date)===month&&
+   b.items?.some(x=>(x.category||'Other')===c)
+  ).reduce((s,b)=>
+   s+(Number.isFinite(+b.paidAmount)?(+b.paidAmount):(+b.total||0)),0
+  )
+ );
+
+ drawBarChart('categoryChart',cats,catTotals);
+
+ // Monthly net profit chart
+ const profitMonths={};
+
+ bills.forEach(b=>{
+  if(cat!=='All'&&!billMatchesCategory(b,cat))return;
+
+  const k=monthKey(b.date);
+  if(!k)return;
+
+  const p=billProfit(b,cat);
+  profitMonths[k]=(profitMonths[k]||0)+p.total;
+ });
+
+ Object.keys(profitMonths).forEach(k=>{
+  const monthlyExpenses=expenses.filter(e=>
+   monthKey(e.date)===k&&
+   (cat==='All'||e.category===cat)
+  ).reduce((s,e)=>s+(+e.amount||0),0);
+
+  profitMonths[k]-=monthlyExpenses;
+ });
+
+ const profitKeys=Object.keys(profitMonths).sort().slice(-12);
+
+ drawBarChart(
+  'profitMonthChart',
+  profitKeys.length?profitKeys:['No profit data'],
+  profitKeys.length?profitKeys.map(k=>profitMonths[k]):[0]
+ );
+
+ // Category-wise profit chart
+ const categoryProfits=cats.map(c=>
+  bills.filter(b=>monthKey(b.date)===month)
+   .reduce((s,b)=>s+billProfit(b,c).total,0)
+ );
+
+ drawBarChart('profitCategoryChart',cats,categoryProfits);
 }
-</script>
-</body>
-</html>
