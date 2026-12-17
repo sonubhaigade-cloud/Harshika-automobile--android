@@ -762,7 +762,7 @@ function refreshStockSelect(){
 }
 $('stockCategory').onchange=refreshStockSelect;
  function renderHistory(){
-  alert('Bills stored in memory: '+bills.length);
+
  $('historyRows').innerHTML=bills.map((b,i)=>{
   let total=Number(b.total)||0;
   let paid=Number.isFinite(+b.paidAmount)
