@@ -513,7 +513,12 @@ function removeItem(i){cart.splice(i,1);renderCart()}
 $('addItem').onclick=addCart;$('discount').oninput=renderCart;$('billType').onchange=renderCart;['tractorService','carService','bikeService'].forEach(id=>$(id).oninput=renderCart);['tractorServiceOn','carServiceOn','bikeServiceOn'].forEach(id=>$(id).onchange=updateServiceVisibility);
 function printInvoice(b){
   let s=settings, selected=b.serviceSelected||{}, service=b.services||{};
-  let lines=b.items.map(x=>({name:x.name,qty:x.qty,rate:x.rate,amount:x.qty*x.rate}));
+  let lines=(Array.isArray(b.items)?b.items:[]).map(x=>({
+ name:x.name||'',
+ qty:Number(x.qty)||0,
+ rate:Number(x.rate)||0,
+ amount:(Number(x.qty)||0)*(Number(x.rate)||0)
+}));
   if(selected.tractor&&service.tractor>0)lines.push({name:'Tractor Service Charges',qty:1,rate:service.tractor,amount:service.tractor});
   if(selected.car&&service.car>0)lines.push({name:'Car Service Charges',qty:1,rate:service.car,amount:service.car});
   if(selected.motorcycle&&service.motorcycle>0)lines.push({name:'Motorcycle Service Charges',qty:1,rate:service.motorcycle,amount:service.motorcycle});
