@@ -33,7 +33,38 @@ webView.setWebViewClient(new android.webkit.WebViewClient(){
         return false;
     }
 });
-webView.setWebChromeClient(new WebChromeClient());
+webView.setWebChromeClient(new WebChromeClient(){
+
+    @Override
+    public boolean onJsAlert(
+        WebView view,
+        String url,
+        String message,
+        android.webkit.JsResult result
+    ){
+        new android.app.AlertDialog.Builder(MainActivity.this)
+            .setTitle("JavaScript Test")
+            .setMessage(message)
+            .setPositiveButton("OK", (dialog, which)->result.confirm())
+            .setOnCancelListener(dialog->result.cancel())
+            .show();
+
+        return true;
+    }
+
+    @Override
+    public boolean onConsoleMessage(
+        android.webkit.ConsoleMessage consoleMessage
+    ){
+        android.util.Log.d(
+            "HARSHIKA_JS",
+            consoleMessage.message() +
+            " Line: " + consoleMessage.lineNumber()
+        );
+
+        return true;
+    }
+});
  webView.setDownloadListener((url, userAgent, contentDisposition, mimeType, contentLength) -> {
     try {
         DownloadManager.Request request =
