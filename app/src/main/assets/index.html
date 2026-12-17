@@ -481,6 +481,11 @@ function tabs(){
   };
  });
 }
+ document.addEventListener('DOMContentLoaded', function() {
+  tabs();
+  loadSettings();
+  renderAll();
+});
 function refreshSelect(){let s=$('productSelect');s.innerHTML='<option value="">-- Select item --</option>'+products.map((p,i)=>`<option value="${i}">${esc(p.category||'Tractor')} · ${esc(p.name)} (${p.stock} in stock)</option>`).join('')}
 $('productSelect').onchange=()=>{let p=products[+$('productSelect').value];if(p){$('manualName').value=p.name;$('rate').value=p.sell;$('gstRate').value=p.gst}};
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
