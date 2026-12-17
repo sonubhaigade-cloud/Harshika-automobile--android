@@ -429,7 +429,35 @@ function money(n){return '₹'+Number(n||0).toFixed(2)}
 function formatDate(d){if(!d)return '';let p=String(d).split('-');return p.length===3?`${p[2]}/${p[1]}/${p[0]}`:d}
 function nextNo(){return 'HA-'+String(bills.length+1).padStart(4,'0')}
 $('billNo').value=nextNo();$('billDate').value=new Date().toISOString().slice(0,10);
-function tabs(){document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');['billing','products','history','purchases','expenses','reports','drafts','settings'].forEach(t=>$(t).classList.toggle('hidden',t!==b.dataset.tab));renderAll()})}
+function tabs(){
+ document.querySelectorAll('nav button').forEach(b=>{
+  b.onclick=()=>{
+   document.querySelectorAll('nav button').forEach(x=>{
+    x.classList.remove('active');
+   });
+
+   b.classList.add('active');
+
+   [
+    'billing',
+    'products',
+    'history',
+    'purchases',
+    'expenses',
+    'reports',
+    'drafts',
+    'settings'
+   ].forEach(t=>{
+    const section=$(t);
+    if(section){
+     section.classList.toggle('hidden',t!==b.dataset.tab);
+    }
+   });
+
+   renderAll();
+  };
+ });
+}
 function refreshSelect(){let s=$('productSelect');s.innerHTML='<option value="">-- Select item --</option>'+products.map((p,i)=>`<option value="${i}">${esc(p.category||'Tractor')} · ${esc(p.name)} (${p.stock} in stock)</option>`).join('')}
 $('productSelect').onchange=()=>{let p=products[+$('productSelect').value];if(p){$('manualName').value=p.name;$('rate').value=p.sell;$('gstRate').value=p.gst}};
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
