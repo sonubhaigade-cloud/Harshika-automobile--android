@@ -909,13 +909,58 @@ function deleteExpense(i){if(confirm('Delete this expense?')){expenses.splice(i,
 function monthKey(date){return String(date||'').slice(0,7)}
 function billMatchesCategory(b,cat){return cat==='All'||(b.items||[]).some(x=>(x.category||'Other')===cat)}
 function drawBarChart(canvasId,labels,values){
- const c=$(canvasId),ctx=c.getContext('2d'),w=c.clientWidth||600,h=220,dpr=window.devicePixelRatio||1;
- c.width=w*dpr;c.height=h*dpr;ctx.scale(dpr,dpr);ctx.clearRect(0,0,w,h);
- const max=Math.max(1,...values),left=42,bottom=30,top=12,plotH=h-top-bottom,plotW=w-left-12;
- ctx.strokeStyle='#dbe3ed';ctx.fillStyle='#536579';ctx.font='11px Arial';
- for(let i=0;i<=4;i++){let y=top+plotH*i/4;ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(w-10,y);ctx.stroke();ctx.fillText((max*(1-i/4)).toFixed(0),3,y+4)}
- const slot=plotW/Math.max(1,labels.length),bw=Math.min(36,slot*.58);
- values.forEach((v,i)=>{let bh=v/max*(plotH-5),x=left+i*slot+(slot-bw)/2,y=top+plotH-bh;ctx.fillStyle='#1769aa';ctx.fillRect(x,y,bw,bh);ctx.fillStyle='#26384a';ctx.textAlign='center';ctx.fillText(String(labels[i]).slice(0,10),x+bw/2,h-10)});
+ const c=$(canvasId);
+
+ if(!c){
+  console.warn('Chart canvas not found:',canvasId);
+  return;
+ }
+
+ const ctx=c.getContext('2d');
+ if(!ctx)return;
+
+ const w=c.clientWidth||600;
+ const h=220;
+ const dpr=window.devicePixelRatio||1;
+
+ c.width=w*dpr;
+ c.height=h*dpr;
+ ctx.setTransform(dpr,0,0,dpr,0,0);
+ ctx.clearRect(0,0,w,h);
+
+ const max=Math.max(1,...values);
+ const left=42,bottom=30,top=12;
+ const plotH=h-top-bottom;
+ const plotW=w-left-12;
+
+ ctx.strokeStyle='#dbe3ed';
+ ctx.fillStyle='#536579';
+ ctx.font='11px Arial';
+
+ for(let i=0;i<=4;i++){
+  let y=top+plotH*i/4;
+  ctx.beginPath();
+  ctx.moveTo(left,y);
+  ctx.lineTo(w-10,y);
+  ctx.stroke();
+  ctx.fillText((max*(1-i/4)).toFixed(0),3,y+4);
+ }
+
+ const slot=plotW/Math.max(1,labels.length);
+ const bw=Math.min(36,slot*.58);
+
+ values.forEach((v,i)=>{
+  let bh=Math.max(0,v)/max*(plotH-5);
+  let x=left+i*slot+(slot-bw)/2;
+  let y=top+plotH-bh;
+
+  ctx.fillStyle='#1769aa';
+  ctx.fillRect(x,y,bw,bh);
+
+  ctx.fillStyle='#26384a';
+  ctx.textAlign='center';
+  ctx.fillText(String(labels[i]).slice(0,10),x+bw/2,h-10);
+ });
 }
 function renderReports(){
  if(!$('reportMonth'))return;
