@@ -776,7 +776,14 @@ function makeBill(){
 
   updateServiceVisibility();
 };
+// PRINT PREVIEW BUTTON
+$('printOnly').onclick=()=>{
+ let b=makeBill();
 
+ if(!b)return;
+
+ printInvoice(b);
+};
 // SAVE DRAFT FUNCTION
 $('saveDraft').onclick=()=>{
  let b=makeBill();
