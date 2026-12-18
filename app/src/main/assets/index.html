@@ -631,8 +631,18 @@ if(wa){
   alert('WhatsApp button is connected!');
   shareInvoice(b);
  });
+}const pr=$('printBillBtn');
+
+if(pr){
+ pr.onclick=()=>{
+  if(window.AndroidStorage &&
+     typeof AndroidStorage.printBill==='function'){
+    AndroidStorage.printBill();
+  }else{
+    alert('Android printing service is not available.');
+  }
+ };
 }
-  const pr=$('printBillBtn');if(pr)pr.onclick=()=>{try{window.print()}catch(e){alert('Printing is not supported in this HTML viewer. Open the file in Chrome to print or save as PDF.')}};
 }
 async function shareInvoice(b){
  alert('WhatsApp sharing function started');
