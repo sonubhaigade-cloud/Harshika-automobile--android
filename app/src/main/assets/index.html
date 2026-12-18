@@ -627,11 +627,11 @@ function printInvoice(b){
   const wa=$('whatsappBillBtn');
 
 if(wa){
- wa.addEventListener('click',function(){
-  alert('WhatsApp button is connected!');
+ wa.onclick=()=>{
   shareInvoice(b);
- });
-}const pr=$('printBillBtn');
+ };
+}
+ const pr=$('printBillBtn');
 
 if(pr){
  pr.onclick=()=>{
