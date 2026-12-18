@@ -774,8 +774,38 @@ function makeBill(){
  $('carServiceOn').checked=false;
  $('bikeServiceOn').checked=false;
 
- updateServiceVisibility();
+  updateServiceVisibility();
 };
+
+// SAVE DRAFT FUNCTION
+$('saveDraft').onclick=()=>{
+ let b=makeBill();
+ if(!b)return;
+
+ b.id=editingDraftId||('DRAFT-'+Date.now());
+ b.status='draft';
+
+ if(editingDraftId){
+  let index=drafts.findIndex(d=>d.id===editingDraftId);
+  if(index>=0){
+   drafts[index]=b;
+  }else{
+   drafts.unshift(b);
+  }
+ }else{
+  drafts.unshift(b);
+ }
+
+ persist();
+ editingDraftId=null;
+
+ alert('Draft bill saved successfully!');
+
+ renderAll();
+
+ document.querySelector('nav button[data-tab="drafts"]').click();
+};
+
 function openDraft(id){
  let d=drafts.find(x=>x.id===id);if(!d)return;
  editingDraftId=id;cart=d.items.map(x=>({...x}));
