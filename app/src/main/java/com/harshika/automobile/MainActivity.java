@@ -1,4 +1,7 @@
- package com.harshika.automobile;
+import android.content.Context;
+import android.print.PrintManager;
+import android.webkit.WebViewClient;
+package com.harshika.automobile;
 import android.app.Activity; import android.os.Bundle; import android.webkit.WebView; import android.webkit.WebSettings;  import android.webkit.WebChromeClient; import android.webkit.JavascriptInterface; import android.content.SharedPreferences; import android.content.Intent; import android.net.Uri; import android.util.Base64;
 import androidx.core.content.FileProvider;
 import android.app.DownloadManager;
@@ -147,7 +150,28 @@ webView.setWebChromeClient(new WebChromeClient(){
                 }
             });
         }
+     
+@JavascriptInterface
+public void printBill() {
+    runOnUiThread(() -> {
+        try {
+            PrintManager printManager =
+                (PrintManager) getSystemService(Context.PRINT_SERVICE);
 
+            String jobName = "Harshika Automobile Bill";
+
+            printManager.print(
+                jobName,
+                webView.createPrintDocumentAdapter(jobName),
+                null
+            );
+
+        } catch (Exception e) {
+            android.util.Log.e("HARSHIKA_PRINT",
+                "Printing failed", e);
+        }
+    });
+}
     }, "AndroidStorage");
 
     setContentView(webView);
