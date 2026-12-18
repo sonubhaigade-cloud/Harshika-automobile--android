@@ -209,7 +209,31 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
   <p class="muted">Bills are stored on this device/browser.</p>
  </div>
 </section>
+<section id="drafts" class="hidden">
+ <div class="card">
+  <h2>Draft Bills</h2>
+  <p class="muted">Saved unfinished bills</p>
 
+  <div style="overflow-x:auto">
+   <table>
+    <thead>
+     <tr>
+      <th>Invoice No.</th>
+      <th>Date</th>
+      <th>Customer</th>
+      <th>Total</th>
+      <th>Actions</th>
+     </tr>
+    </thead>
+    <tbody id="draftRows">
+     <tr>
+      <td colspan="5">No draft bills saved.</td>
+     </tr>
+    </tbody>
+   </table>
+  </div>
+ </div>
+</section>
 <section id="settings" class="hidden">
  <div class="card">
   <h2>Shop details</h2>
