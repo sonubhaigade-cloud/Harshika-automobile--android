@@ -604,7 +604,7 @@ function printInvoice(b){
   let paid=Number.isFinite(+b.paidAmount)?Math.max(0,+b.paidAmount):(+b.total||0);
   let balance=Math.max(0,(+b.total||0)-paid);
   $('invoicePrint').innerHTML=`<div class="actions no-print" style="padding:10px"><button type="button" class="primary" id="whatsappBillBtn" onclick="alert('WhatsApp CLICK WORKING')">Share final bill on WhatsApp</button>
-<button type="button" class="secondary" id="printBillBtn" onclick="window.print()">Print bill</button></div><div class="paper-bill">
+<button type="button" class="secondary" id="printBillBtn">Print bill</button></div><div class="paper-bill">
    <div class="paper-top"><span>BILL</span><b>${esc(s.phone||'8668601708')}</b></div>
    <div class="paper-shop"><h1>${esc(s.name||'HARSHIKA AUTOMOBILE')}</h1><h3>Tractor, Car & Motorcycle Spare Parts & Service</h3><p>${esc(s.address||'Buldana, Maharashtra')}</p></div>
    <div class="paper-meta"><div><b>Bill No.:</b> ${esc(b.no)}<br><b>Date:</b> ${esc(formatDate(b.date))}</div><div><b>Customer Name:</b> ${esc(b.customer||'')}<br><b>Mobile No.:</b> ${esc(b.mobile||'')}<br><b>Vehicle:</b> ${esc(b.vehicleCategory||'')} ${esc(b.vehicleModel||'')}<br><b>Vehicle No.:</b> ${esc(b.vehicleNumber||'')}<br><b>Vehicle KM:</b> ${b.vehicleKm!==undefined&&b.vehicleKm!==''?esc(Number(b.vehicleKm).toLocaleString('en-IN'))+' KM':''} ${b.vehicleYear?'<br><b>Year:</b> '+esc(b.vehicleYear):''}</div></div>
