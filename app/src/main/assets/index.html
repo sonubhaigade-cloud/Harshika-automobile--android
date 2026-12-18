@@ -487,11 +487,22 @@ function tabs(){
   };
  });
 }
- function initializeApp() {
-  alert('APP INITIALIZATION RUNNING');
-  tabs();
-  loadSettings();
-  renderAll();
+function initializeApp() {
+  alert('STEP 1: INITIALIZATION STARTED');
+
+  try {
+    tabs();
+    alert('STEP 2: TABS CONNECTED');
+
+    loadSettings();
+    alert('STEP 3: SETTINGS LOADED');
+
+    renderAll();
+    alert('STEP 4: APP LOADED');
+
+  } catch(error) {
+    alert('ERROR: ' + error.message);
+  }
 }
 
 if (document.readyState === 'loading') {
