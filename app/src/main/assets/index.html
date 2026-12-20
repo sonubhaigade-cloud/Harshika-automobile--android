@@ -868,16 +868,34 @@ $('stockCategory').onchange=refreshStockSelect;
   </tr>`;
  }).join('')||
  '<tr><td colspan="8" class="muted">No bills saved yet.</td></tr>';
-}
-function viewHistoryBill(i){
- const b=bills[i];
+}function viewHistoryBill(i){
+ const b = bills[Number(i)];
 
  if(!b){
   alert('Bill not found.');
   return;
  }
 
- printInvoice(b);
+ const billingTab = document.querySelector(
+  'nav button[data-tab="billing"]'
+ );
+
+ if(billingTab){
+  billingTab.click();
+ }
+
+ requestAnimationFrame(()=>{
+  printInvoice(b);
+
+  const box = $('invoicePrint');
+
+  if(box){
+   box.scrollIntoView({
+    behavior:'smooth',
+    block:'start'
+   });
+  }
+ });
 }
 
 function addHistoryPayment(i){
