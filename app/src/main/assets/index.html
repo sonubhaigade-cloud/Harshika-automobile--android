@@ -511,23 +511,14 @@ function tabs(){
  });
 }
 function initializeApp() {
-  alert('STEP 1: INITIALIZATION STARTED');
-
-  try {
-    tabs();
-    alert('STEP 2: TABS CONNECTED');
-
-    loadSettings();
-    alert('STEP 3: SETTINGS LOADED');
-
-    renderAll();
-    alert('STEP 4: APP LOADED');
-
-  } catch(error) {
-    alert('ERROR: ' + error.message);
-  }
+    try {
+        tabs();
+        loadSettings();
+        renderAll();
+    } catch(error) {
+        console.error('App initialization error:', error);
+    }
 }
-
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', initializeApp);
 } else {
