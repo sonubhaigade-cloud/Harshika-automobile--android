@@ -474,7 +474,13 @@ let settings=loadStore('ha_settings',{});
 let cart=[],currentInvoice=null;
 function persist(){storageSet('ha_products',JSON.stringify(products));storageSet('ha_bills',JSON.stringify(bills));storageSet('ha_drafts',JSON.stringify(drafts));storageSet('ha_purchases',JSON.stringify(purchases));storageSet('ha_expenses',JSON.stringify(expenses));storageSet('ha_settings',JSON.stringify(settings));}
 function money(n){return '₹'+Number(n||0).toFixed(2)}
-function formatDate(d){if(!d)return '';let p=String(d).split('-');return p.length===3?`${p[2]}/${p[1]}/${p[0]}`:d}
+function formatDate(d) {
+    if (!d) return '';
+    let p = String(d).split('-');
+    return p.length === 3
+        ? `${p[2]}-${p[1]}-${p[0]}`
+        : d;
+}
 function nextNo(){return 'HA-'+String(bills.length+1).padStart(4,'0')}
 $('billNo').value=nextNo();$('billDate').value=new Date().toISOString().slice(0,10);
 function tabs(){
