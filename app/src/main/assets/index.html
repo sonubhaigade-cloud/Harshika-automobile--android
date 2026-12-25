@@ -862,8 +862,11 @@ $('stockCategory').onchange=refreshStockSelect;
    <td>${money(balance)}</td>
    <td>${esc(b.payment||'')}</td>
    <td>
-    <button class="primary" onclick="viewHistoryBill(${i})">View Bill</button>
-    <button class="secondary" onclick="addHistoryPayment(${i})">Add Payment</button>
+<button class="primary" onclick="viewHistoryBill(${i})">View Bill</button>
+
+<button class="secondary" onclick="addHistoryPayment(${i})">Add Payment</button>
+
+<button class="danger" onclick="deleteHistoryBill(${i})">Delete</button>
    </td>
   </tr>`;
  }).join('')||
