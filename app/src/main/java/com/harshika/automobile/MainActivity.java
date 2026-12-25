@@ -41,7 +41,29 @@ webView.setWebViewClient(new android.webkit.WebViewClient(){
     }
 });
 webView.setWebChromeClient(new WebChromeClient(){
+@Override
+public boolean onShowFileChooser(
+    WebView webView,
+    ValueCallback<Uri[]> filePathCallback,
+    WebChromeClient.FileChooserParams fileChooserParams) {
 
+    if (MainActivity.this.filePathCallback != null) {
+        MainActivity.this.filePathCallback.onReceiveValue(null);
+    }
+
+    MainActivity.this.filePathCallback = filePathCallback;
+
+    Intent intent = fileChooserParams.createIntent();
+
+    try {
+        startActivityForResult(intent, FILE_CHOOSER_REQUEST_CODE);
+    } catch (Exception e) {
+        MainActivity.this.filePathCallback = null;
+        return false;
+    }
+
+    return true;
+}
     @Override
     public boolean onJsAlert(
         WebView view,
