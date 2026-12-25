@@ -3,6 +3,7 @@ package com.harshika.automobile;
 import android.content.Context;
 import android.print.PrintManager;
 import android.webkit.WebViewClient;
+import android.webkit.ValueCallback;
 import android.app.Activity; import android.os.Bundle; import android.webkit.WebView; import android.webkit.WebSettings;  import android.webkit.WebChromeClient; import android.webkit.JavascriptInterface; import android.content.SharedPreferences; import android.content.Intent; import android.net.Uri; import android.util.Base64;
 import androidx.core.content.FileProvider;
 import android.app.DownloadManager;
