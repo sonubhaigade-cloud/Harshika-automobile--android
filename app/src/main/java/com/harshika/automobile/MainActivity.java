@@ -11,6 +11,8 @@ import android.webkit.DownloadListener;
 
 import java.io.File; import java.io.FileOutputStream;
 public class MainActivity extends Activity {
+    private ValueCallback<Uri[]> filePathCallback;
+private static final int FILE_CHOOSER_REQUEST_CODE = 1001;
 WebView webView;
 SharedPreferences storage;
 
