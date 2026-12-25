@@ -900,7 +900,36 @@ $('stockCategory').onchange=refreshStockSelect;
   }
  });
 }
+function deleteHistoryBill(i){
 
+ const b=bills[i];
+
+ if(!b)return;
+
+ if(!confirm('Delete bill '+b.no+' permanently?'))return;
+
+ // Restore stock quantities
+ (b.items||[]).forEach(item=>{
+  if(item.productIndex!==null &&
+     item.productIndex!==undefined){
+
+   const p=products[item.productIndex];
+
+   if(p){
+    p.stock=(Number(p.stock)||0)+
+            (Number(item.qty)||0);
+   }
+  }
+ });
+
+ bills.splice(i,1);
+
+ persist();
+
+ renderAll();
+
+ alert('Bill deleted successfully!');
+}
 function addHistoryPayment(i){
  const b=bills[i];
 
