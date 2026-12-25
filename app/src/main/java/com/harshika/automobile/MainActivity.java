@@ -180,28 +180,38 @@ public void printBill() {
     webView.loadUrl("file:///android_asset/index.html");
 }
 }
-@Override
-protected void onActivityResult(
+public class MainActivity extends Activity {
+
+    // Your existing fields and methods
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        // Existing code
+    }
+
+    @Override
+    protected void onActivityResult(
         int requestCode,
         int resultCode,
         Intent data) {
 
-    super.onActivityResult(requestCode, resultCode, data);
+        super.onActivityResult(requestCode, resultCode, data);
 
-    if (requestCode == FILE_CHOOSER_REQUEST_CODE) {
-        if (filePathCallback != null) {
-            Uri[] results = null;
+        if (requestCode == FILE_CHOOSER_REQUEST_CODE) {
+            if (filePathCallback != null) {
+                Uri[] results = null;
 
-            if (resultCode == RESULT_OK && data != null) {
-                Uri uri = data.getData();
+                if (resultCode == RESULT_OK && data != null) {
+                    Uri uri = data.getData();
 
-                if (uri != null) {
-                    results = new Uri[]{uri};
+                    if (uri != null) {
+                        results = new Uri[]{uri};
+                    }
                 }
-            }
 
-            filePathCallback.onReceiveValue(results);
-            filePathCallback = null;
+                filePathCallback.onReceiveValue(results);
+                filePathCallback = null;
+            }
         }
     }
 }
