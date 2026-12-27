@@ -1012,7 +1012,23 @@ function renderDrafts(){
 function renderAll(){refreshSelect();renderProducts();refreshStockSelect();renderHistory();renderDrafts();renderCart();renderPurchases();renderExpenses();renderReports()}
 $('saveSettings').onclick=()=>{settings={name:$('shopName').value,address:$('shopAddress').value,phone:$('shopPhone').value,gst:$('shopGst').value};persist();alert('Shop details saved.')};
 function loadSettings(){ $('shopName').value=settings.name||'HARSHIKA AUTOMOBILE';$('shopAddress').value=settings.address||'Buldana, Maharashtra';$('shopPhone').value=settings.phone||'8668601708';$('shopGst').value=settings.gst||''}
-$('backup').onclick=()=>{let blob=new Blob([JSON.stringify({products,bills,drafts,purchases,expenses,settings},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='harshika-automobile-backup.json';a.click();URL.revokeObjectURL(a.href)};
+$('backup').onclick=()=>{
+ try{
+  let data=JSON.stringify({
+   products,bills,drafts,purchases,expenses,settings
+  },null,2);
+
+  if(window.AndroidStorage &&
+     typeof AndroidStorage.saveBackup==='function'){
+    AndroidStorage.saveBackup(data);
+    alert('Backup saved successfully in Downloads.');
+  }else{
+    alert('Android backup service not available.');
+  }
+ }catch(e){
+  alert('Backup failed: '+e.message);
+ }
+};
 $('restore').onchange=async e=>{try{let d=JSON.parse(await e.target.files[0].text());if(!Array.isArray(d.products)||!Array.isArray(d.bills))throw Error();products=d.products;bills=d.bills;drafts=Array.isArray(d.drafts)?d.drafts:[];purchases=Array.isArray(d.purchases)?d.purchases:[];expenses=Array.isArray(d.expenses)?d.expenses:[];settings=d.settings||{};persist();loadSettings();renderAll();alert('Backup restored.')}catch{alert('Invalid backup file.')}};
 
 // Purchase bill upload, expenses and reporting
