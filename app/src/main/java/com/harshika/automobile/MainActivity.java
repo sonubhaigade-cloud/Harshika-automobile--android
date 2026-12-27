@@ -258,6 +258,23 @@ public void printBill() {
 
     webView.loadUrl("file:///android_asset/index.html");
 }
+    @Override
+public void onRequestPermissionsResult(
+        int requestCode,
+        String[] permissions,
+        int[] grantResults) {
+
+    super.onRequestPermissionsResult(
+        requestCode, permissions, grantResults);
+
+    if (requestCode == 2001) {
+        if (grantResults.length > 0 &&
+            grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+
+            // Camera permission granted.
+        }
+    }
+}
    @Override
 protected void onActivityResult(
         int requestCode,
