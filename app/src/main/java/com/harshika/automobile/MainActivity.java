@@ -272,12 +272,20 @@ public void onRequestPermissionsResult(
     super.onRequestPermissionsResult(
         requestCode, permissions, grantResults);
 
-    if (requestCode == 2001) {
+    if (requestCode == 2001 && pendingCameraRequest != null) {
+
         if (grantResults.length > 0 &&
             grantResults[0] == PackageManager.PERMISSION_GRANTED) {
 
-            // Camera permission granted.
+            pendingCameraRequest.grant(new String[]{
+                PermissionRequest.RESOURCE_VIDEO_CAPTURE
+            });
+
+        } else {
+            pendingCameraRequest.deny();
         }
+
+        pendingCameraRequest = null;
     }
 }
    @Override
