@@ -178,7 +178,35 @@ public boolean onShowFileChooser(
                 }
             });
         }
-     
+     @JavascriptInterface
+public void saveBackup(String json) {
+    try {
+        ContentValues values = new ContentValues();
+        values.put(MediaStore.MediaColumns.DISPLAY_NAME,
+                "harshika-automobile-backup.json");
+        values.put(MediaStore.MediaColumns.MIME_TYPE,
+                "application/json");
+        values.put(MediaStore.MediaColumns.RELATIVE_PATH,
+                Environment.DIRECTORY_DOWNLOADS);
+
+        Uri uri = getContentResolver().insert(
+                MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+
+        if (uri != null) {
+            OutputStream output = getContentResolver()
+                    .openOutputStream(uri);
+
+            if (output != null) {
+                output.write(json.getBytes("UTF-8"));
+                output.close();
+            }
+        }
+
+    } catch (Exception e) {
+        android.util.Log.e("HARSHIKA_BACKUP",
+                "Backup failed", e);
+    }
+}
 @JavascriptInterface
 public void printBill() {
     runOnUiThread(() -> {
