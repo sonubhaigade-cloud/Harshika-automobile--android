@@ -1,3 +1,5 @@
+package com.harshika.automobile;
+
 import com.google.zxing.integration.android.IntentIntegrator;
 import com.google.zxing.integration.android.IntentResult;
 import android.Manifest;
@@ -5,7 +7,6 @@ import android.content.pm.PackageManager;
 import android.webkit.PermissionRequest;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
-package com.harshika.automobile;
 
 import android.content.Context;
 import android.print.PrintManager;
