@@ -112,6 +112,20 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
  </div>
  <div class="card no-print">
   <h2>Add items</h2>
+  <div class="actions">
+ <button class="primary" id="scanBillBtn">
+  📷 Scan Product Barcode
+ </button>
+</div>
+
+<div id="billScannerBox" class="hidden">
+ <video id="billScannerVideo"
+  style="width:100%;max-width:400px">
+ </video>
+ <button class="danger" id="stopBillScan">
+  Stop Scanner
+ </button>
+</div>
   <div class="grid">
    <div><label>Choose stock item</label><select id="productSelect"><option value="">-- Select item --</option></select></div>
    <div><label>Or enter item name</label><input id="manualName" placeholder="Part name"></div>
