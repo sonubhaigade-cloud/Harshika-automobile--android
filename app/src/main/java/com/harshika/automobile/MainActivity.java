@@ -259,6 +259,22 @@ public void printBill() {
         }
     });
 }
+        @JavascriptInterface
+public void startBarcodeScan() {
+    runOnUiThread(() -> {
+        IntentIntegrator scanner =
+            new IntentIntegrator(MainActivity.this);
+
+        scanner.setDesiredBarcodeFormats(
+            IntentIntegrator.ALL_CODE_TYPES
+        );
+
+        scanner.setPrompt("Scan product QR or Barcode");
+        scanner.setBeepEnabled(true);
+        scanner.setOrientationLocked(false);
+        scanner.initiateScan();
+    });
+}
     }, "AndroidStorage");
 
     setContentView(webView);
