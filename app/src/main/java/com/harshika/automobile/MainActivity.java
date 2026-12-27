@@ -57,9 +57,13 @@ public void onPermissionRequest(final PermissionRequest request) {
                 Manifest.permission.CAMERA)
                 == PackageManager.PERMISSION_GRANTED) {
 
-            request.grant(request.getResources());
+            request.grant(new String[]{
+                PermissionRequest.RESOURCE_VIDEO_CAPTURE
+            });
 
         } else {
+            pendingCameraRequest = request;
+
             ActivityCompat.requestPermissions(
                 MainActivity.this,
                 new String[]{Manifest.permission.CAMERA},
