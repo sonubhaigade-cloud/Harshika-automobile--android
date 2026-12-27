@@ -9,7 +9,9 @@ import androidx.core.content.FileProvider;
 import android.app.DownloadManager;
 import android.os.Environment;
 import android.webkit.DownloadListener;
-
+import android.content.ContentValues;
+import android.provider.MediaStore;
+import java.io.OutputStream;
 import java.io.File; import java.io.FileOutputStream;
 public class MainActivity extends Activity {
     private ValueCallback<Uri[]> filePathCallback;
