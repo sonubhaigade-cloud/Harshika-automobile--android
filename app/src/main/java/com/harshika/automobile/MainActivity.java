@@ -48,6 +48,25 @@ webView.setWebViewClient(new android.webkit.WebViewClient(){
     }
 });
 webView.setWebChromeClient(new WebChromeClient(){
+    @Override
+public void onPermissionRequest(final PermissionRequest request) {
+    runOnUiThread(() -> {
+        if (ContextCompat.checkSelfPermission(
+                MainActivity.this,
+                Manifest.permission.CAMERA)
+                == PackageManager.PERMISSION_GRANTED) {
+
+            request.grant(request.getResources());
+
+        } else {
+            ActivityCompat.requestPermissions(
+                MainActivity.this,
+                new String[]{Manifest.permission.CAMERA},
+                2001
+            );
+        }
+    });
+}
 @Override
 public boolean onShowFileChooser(
     WebView webView,
