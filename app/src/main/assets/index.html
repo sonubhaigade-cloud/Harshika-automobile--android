@@ -846,8 +846,40 @@ function openDraft(id){
 }
 function deleteDraft(id){if(confirm('Delete this draft bill?')){drafts=drafts.filter(d=>d.id!==id);if(editingDraftId===id)editingDraftId=null;persist();renderAll()}}
 $('clearBill').onclick=()=>{if(confirm('Clear current bill?')){cart=[];renderCart()}};
-$('saveProduct').onclick=()=>{let name=$('pName').value.trim();if(!name){alert('Enter product name');return}products.push({category:$('pCategory').value,name,code:$('pCode').value,buy:+$('pBuy').value||0,sell:+$('pSell').value||0,stock:+$('pStock').value||0,gst:+$('pGst').value});persist();['pName','pCode','pBuy','pSell','pStock'].forEach(id=>$(id).value='');renderAll()};
-function renderProducts(){
+$('saveProduct').onclick=()=>{
+ let name=$('pName').value.trim();
+ let barcode=$('pBarcode').value.trim();
+
+ if(!name){
+  alert('Enter product name');
+  return;
+ }
+
+ if(barcode && products.some(p=>p.barcode===barcode)){
+  alert('This barcode is already assigned to another product.');
+  return;
+ }
+
+ products.push({
+  category:$('pCategory').value,
+  name:name,
+  code:$('pCode').value,
+  barcode:barcode,
+  buy:+$('pBuy').value||0,
+  sell:+$('pSell').value||0,
+  stock:+$('pStock').value||0,
+  gst:+$('pGst').value
+ });
+
+ persist();
+
+ ['pName','pCode','pBarcode','pBuy','pSell','pStock']
+ .forEach(id=>$(id).value='');
+
+ renderAll();
+ alert('Product saved successfully!');
+};
+ function renderProducts(){
  let cat=$('stockFilter').value, q=$('stockSearch').value.trim().toLowerCase();
  let visible=products.map((p,i)=>({...p,_i:i})).filter(p=>(cat==='All'||(p.category||'Tractor')===cat)&&(!q||p.name.toLowerCase().includes(q)||(p.code||'').toLowerCase().includes(q)));
  $('productRows').innerHTML=visible.map(p=>`<tr><td><span class="badge">${esc(p.category||'Tractor')}</span></td><td>${esc(p.name)}</td><td>${esc(p.code)}</td><td>${p.stock}</td><td>${money(p.sell)}</td><td><button class="danger" onclick="deleteProduct(${p._i})">Delete</button></td></tr>`).join('')||'<tr><td colspan="6" class="muted">No products in this category.</td></tr>';
