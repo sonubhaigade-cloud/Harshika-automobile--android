@@ -1013,8 +1013,24 @@ function renderDrafts(){
  `).join('')||'<tr><td colspan="5" class="muted">No draft bills saved.</td></tr>';
 }
 function renderAll(){refreshSelect();renderProducts();refreshStockSelect();renderHistory();renderDrafts();renderCart();renderPurchases();renderExpenses();renderReports()}
-$('saveSettings').onclick=()=>{settings={name:$('shopName').value,address:$('shopAddress').value,phone:$('shopPhone').value,gst:$('shopGst').value};persist();alert('Shop details saved.')};
-function loadSettings(){ $('shopName').value=settings.name||'HARSHIKA AUTOMOBILE';$('shopAddress').value=settings.address||'Buldana, Maharashtra';$('shopPhone').value=settings.phone||'8668601708';$('shopGst').value=settings.gst||''}
+$('saveSettings').onclick=()=>{
+ settings={
+  name:$('shopName').value,
+  tagline:$('shopTagline').value,
+  address:$('shopAddress').value,
+  phone:$('shopPhone').value,
+  gst:$('shopGst').value
+ };
+ persist();
+ alert('Shop details saved.');
+};
+function loadSettings(){
+ $('shopName').value=settings.name||'HARSHIKA AUTOMOBILE';
+ $('shopTagline').value=settings.tagline||'Tractor, Car & Motorcycle Spare Parts & Service';
+ $('shopAddress').value=settings.address||'Buldana, Maharashtra';
+ $('shopPhone').value=settings.phone||'8668601708';
+ $('shopGst').value=settings.gst||'';
+}
 $('backup').onclick=()=>{
  try{
   let data=JSON.stringify({
