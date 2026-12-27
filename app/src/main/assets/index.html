@@ -608,9 +608,15 @@ function printInvoice(b){
 <button type="button" class="secondary" id="printBillBtn">Print bill</button></div><div class="paper-bill">
    <div class="paper-top"><span>BILL</span><b>${esc(s.phone||'8668601708')}</b></div>
    <div class="paper-shop">
-<h1>${esc(s.name||'HARSHIKA AUTOMOBILE')}</h1>
-<h3>${esc(s.tagline||'Tractor, Car & Motorcycle Spare Parts & Service')}</h3>
-<p>${esc(s.address||'Buldana, Maharashtra')}</p>
+ <h1>${esc(settings.name||'HARSHIKA AUTOMOBILE')}</h1>
+
+ <h3>${esc(settings.tagline||'Tractor, Car & Motorcycle Spare Parts & Service')}</h3>
+
+ <p>${esc(settings.address||'Buldana, Maharashtra')}</p>
+
+ <p>Mobile: ${esc(settings.phone||'8668601708')}</p>
+
+ ${settings.gst?`<p><b>GSTIN:</b> ${esc(settings.gst)}</p>`:''}
 </div>
    <div class="paper-meta"><div><b>Bill No.:</b> ${esc(b.no)}<br><b>Date:</b> ${esc(formatDate(b.date))}</div><div><b>Customer Name:</b> ${esc(b.customer||'')}<br><b>Mobile No.:</b> ${esc(b.mobile||'')}<br><b>Vehicle:</b> ${esc(b.vehicleCategory||'')} ${esc(b.vehicleModel||'')}<br><b>Vehicle No.:</b> ${esc(b.vehicleNumber||'')}<br><b>Vehicle KM:</b> ${b.vehicleKm!==undefined&&b.vehicleKm!==''?esc(Number(b.vehicleKm).toLocaleString('en-IN'))+' KM':''} ${b.vehicleYear?'<br><b>Year:</b> '+esc(b.vehicleYear):''}</div></div>
    <table class="paper-table"><thead><tr><th>Sr. No.</th><th>Description</th><th>Qty</th><th>Rate (₹)</th><th>Amount (₹)</th></tr></thead><tbody>${rows}</tbody></table>
