@@ -256,6 +256,10 @@ public boolean onShowFileChooser(
                 }
             });
         }
+        @JavascriptInterface
+public void scanPurchaseBill(String uri) {
+    MainActivity.this.scanPurchaseBill(uri);
+}
      @JavascriptInterface
 public void saveBackup(String json) {
     try {
