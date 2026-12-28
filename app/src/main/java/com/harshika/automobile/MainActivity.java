@@ -57,7 +57,9 @@ WebView webView;
                 recognizer.close();
             })
             .addOnFailureListener(e -> {
+
                 recognizer.close();
+
                 runOnUiThread(() ->
                     android.widget.Toast.makeText(
                         MainActivity.this,
@@ -68,7 +70,11 @@ WebView webView;
             });
 
     } catch (Exception e) {
-        android.util.Log.e("PURCHASE_OCR", "OCR error", e);
+        android.widget.Toast.makeText(
+            MainActivity.this,
+            "Error: " + e.getMessage(),
+            android.widget.Toast.LENGTH_LONG
+        ).show();
     }
 }
     private PermissionRequest pendingCameraRequest;
