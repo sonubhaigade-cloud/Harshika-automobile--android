@@ -175,16 +175,20 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
    <div><label>Product name</label><input id="pName" placeholder="e.g. Swift oil filter"></div>
    <div><label>Part number</label><input id="pCode" placeholder="Part number"></div>
    <div>
-<label>Barcode Number (QR / EAN / UPC)</label>
-<input id="pBarcode" type="text" placeholder="Scan or enter barcode">
-</div>
+    <label>Barcode Number (QR / EAN / UPC)</label>
+    <input id="pBarcode" type="text" placeholder="Scan or enter barcode">
+   </div>
    <div><label>Purchase price (₹)</label><input id="pBuy" type="number" min="0" step=".01"></div>
    <div><label>Selling price (₹)</label><input id="pSell" type="number" min="0" step=".01"></div>
    <div><label>Opening stock</label><input id="pStock" type="number" min="0" step="1"></div>
    <div><label>GST rate</label><select id="pGst"><option>0</option><option>5</option><option>12</option><option selected>18</option><option>28</option></select></div>
   </div>
-  <div class="actions"><button class="primary" id="saveProduct">Save product</button></div>
+  <div class="actions">
+   <button class="secondary" id="scanProductBtn">📷 Scan QR / Barcode</button>
+   <button class="primary" id="saveProduct">Save product</button>
+  </div>
  </div>
+
  <div class="card">
   <h2>Add stock to existing product</h2>
   <div class="grid">
@@ -193,11 +197,12 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
    <div><label>Quantity to add</label><input id="stockAddQty" type="number" min="1" step="1" value="1"></div>
   </div>
   <div class="actions">
-<button class="secondary" id="scanStockBtn">📷 Scan QR to Add Stock</button>
-<button class="primary" id="addStock">＋ Add stock</button>
-</div>
+   <button class="secondary" id="scanStockBtn">📷 Scan QR to Add Stock</button>
+   <button class="primary" id="addStock">＋ Add stock</button>
+  </div>
   <p class="muted">Choose the vehicle category, select a spare part and enter the incoming quantity. Existing stock will increase.</p>
  </div>
+
  <div class="card"><h2>Category-wise stock</h2>
   <div class="grid">
    <div><label>Show category</label><select id="stockFilter"><option value="All">All categories</option><option>Tractor</option><option>Car</option><option>Motorcycle</option></select></div>
