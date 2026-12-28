@@ -947,7 +947,12 @@ function refreshStockSelect(){
  if(list.some(p=>String(p._i)===old))s.value=old;
 }
 $('stockCategory').onchange=refreshStockSelect;
- $('scanStockBtn').onclick=()=>{
+ let barcodeScanMode = 'stock';
+
+// Scan QR for Add / Update Product
+$('scanProductBtn').onclick=()=>{
+ barcodeScanMode='product';
+
  if(window.AndroidStorage &&
     typeof AndroidStorage.startBarcodeScan==='function'){
    AndroidStorage.startBarcodeScan();
@@ -956,15 +961,42 @@ $('stockCategory').onchange=refreshStockSelect;
  }
 };
 
-window.onBarcodeScanned=function(scannedCode){
- const code=String(scannedCode||'').trim().toLowerCase();
+// Scan QR for Add Stock
+$('scanStockBtn').onclick=()=>{
+ barcodeScanMode='stock';
 
+ if(window.AndroidStorage &&
+    typeof AndroidStorage.startBarcodeScan==='function'){
+   AndroidStorage.startBarcodeScan();
+ }else{
+   alert('QR scanner is not available.');
+ }
+};
+
+// Receive scanned barcode
+window.onBarcodeScanned=function(scannedCode){
+
+ const code=String(scannedCode||'').trim();
+
+ if(!code)return;
+
+ // Product Add / Update scanning
+ if(barcodeScanMode==='product'){
+   $('pBarcode').value=code;
+   $('pBarcode').focus();
+
+   alert('Barcode scanned successfully!\nBarcode: '+code);
+   barcodeScanMode='stock';
+   return;
+ }
+
+ // Existing Add Stock scanning
  const index=products.findIndex(p=>
-   String(p.code||'').trim().toLowerCase()===code
+   String(p.code||'').trim().toLowerCase()===code.toLowerCase()
  );
 
  if(index===-1){
-   alert('Product not found! Part number: '+scannedCode);
+   alert('Product not found! Part number: '+code);
    return;
  }
 
