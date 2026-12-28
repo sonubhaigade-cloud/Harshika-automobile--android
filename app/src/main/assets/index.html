@@ -975,6 +975,70 @@ $('scanStockBtn').onclick=()=>{
 
 // Receive scanned barcode
 // Receive scanned barcode
+ // Billing barcode scanner
+$('scanBillBtn').onclick=async function(){
+
+ barcodeScanMode='bill';
+
+ const box=$('billScannerBox');
+ const video=$('billScannerVideo');
+
+ box.classList.remove('hidden');
+
+ try{
+
+  const stream=await navigator.mediaDevices.getUserMedia({
+   video:{facingMode:'environment'}
+  });
+
+  video.srcObject=stream;
+  await video.play();
+
+  if(!window.ZXing){
+   alert('Barcode scanner library not loaded!');
+   return;
+  }
+
+  const reader=new ZXing.BrowserMultiFormatReader();
+
+  window.billBarcodeReader=reader;
+
+  reader.decodeFromVideoDevice(
+   null,
+   video,
+   (result,error)=>{
+    if(result){
+     reader.reset();
+     window.onBarcodeScanned(result.getText());
+     box.classList.add('hidden');
+    }
+   }
+  );
+
+ }catch(e){
+  alert('Camera error: '+e.message);
+ }
+
+};
+
+// Stop Billing scanner
+$('stopBillScan').onclick=function(){
+
+ if(window.billBarcodeReader){
+  window.billBarcodeReader.reset();
+ }
+
+ const video=$('billScannerVideo');
+
+ if(video.srcObject){
+  video.srcObject.getTracks().forEach(track=>track.stop());
+  video.srcObject=null;
+ }
+
+ $('billScannerBox').classList.add('hidden');
+ barcodeScanMode='stock';
+
+};
 window.onBarcodeScanned=function(scannedCode){
 
 const code=String(scannedCode||'').trim();
