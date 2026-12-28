@@ -909,6 +909,42 @@ function refreshStockSelect(){
  if(list.some(p=>String(p._i)===old))s.value=old;
 }
 $('stockCategory').onchange=refreshStockSelect;
+ $('scanStockBtn').onclick=()=>{
+ if(window.AndroidStorage &&
+    typeof AndroidStorage.startBarcodeScan==='function'){
+   AndroidStorage.startBarcodeScan();
+ }else{
+   alert('QR scanner is not available.');
+ }
+};
+
+window.onBarcodeScanned=function(scannedCode){
+ const code=String(scannedCode||'').trim().toLowerCase();
+
+ const index=products.findIndex(p=>
+   String(p.code||'').trim().toLowerCase()===code
+ );
+
+ if(index===-1){
+   alert('Product not found! Part number: '+scannedCode);
+   return;
+ }
+
+ const product=products[index];
+
+ $('stockCategory').value=product.category||'Tractor';
+ refreshStockSelect();
+
+ $('stockProduct').value=String(index);
+
+ alert(
+   'Product found: '+product.name+
+   '\nPart Number: '+product.code+
+   '\nCurrent Stock: '+product.stock
+ );
+
+ $('stockAddQty').focus();
+};
  function renderHistory(){
 
  $('historyRows').innerHTML=bills.map((b,i)=>{
