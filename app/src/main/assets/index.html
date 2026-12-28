@@ -1379,7 +1379,44 @@ $('addPurchaseItem').onclick=()=>{
  $('purchaseQty').value=1;
  $('purchaseRate').value='';
 };
+// Automatic offline purchase bill OCR
+$('purchaseFile').onchange=async function(){
 
+ const file=this.files[0];
+
+ if(!file)return;
+
+ if(file.type==='application/pdf'){
+  alert('Please select a bill photo. PDF scanning will be added separately.');
+  return;
+ }
+
+ $('purchaseOCRStatus').textContent='Reading purchase bill...';
+
+ try{
+
+  const uri=URL.createObjectURL(file);
+
+  // OCR is handled by Android ML Kit
+  AndroidStorage.scanPurchaseBill(uri);
+
+ }catch(e){
+
+  $('purchaseOCRStatus').textContent='Unable to read bill.';
+  alert(e.message);
+
+ }
+};
+
+window.onPurchaseBillScanned=function(text){
+
+ $('purchaseOCRStatus').textContent='Bill reading completed!';
+
+ console.log('PURCHASE BILL TEXT:',text);
+
+ alert('Bill text extracted successfully! Next we will identify products and quantities.');
+
+};
 $('savePurchase').onclick=async()=>{
  const supplier=$('purchaseSupplier').value.trim();
 
