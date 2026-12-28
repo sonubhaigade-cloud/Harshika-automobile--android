@@ -29,12 +29,30 @@ public class MainActivity extends Activity {
     private ValueCallback<Uri[]> filePathCallback;
 private static final int FILE_CHOOSER_REQUEST_CODE = 1001;
 WebView webView;
-    private void scanPurchaseBill(String imageUri) {
+    private void scanPurchaseBill(String base64Data) {
     try {
-        Uri uri = Uri.parse(imageUri);
+
+        String cleanBase64 = base64Data.substring(
+            base64Data.indexOf(",") + 1
+        );
+
+        byte[] imageBytes = android.util.Base64.decode(
+            cleanBase64,
+            android.util.Base64.DEFAULT
+        );
+
+        File imageFile = new File(
+            getCacheDir(),
+            "purchase_bill_ocr.jpg"
+        );
+
+        FileOutputStream output = new FileOutputStream(imageFile);
+        output.write(imageBytes);
+        output.close();
 
         InputImage image = InputImage.fromFilePath(
-            MainActivity.this, uri
+            MainActivity.this,
+            Uri.fromFile(imageFile)
         );
 
         com.google.mlkit.vision.text.TextRecognizer recognizer =
@@ -47,13 +65,14 @@ WebView webView;
 
                 String extractedText = result.getText();
 
-                webView.evaluateJavascript(
-                    "if(window.onPurchaseBillScanned){" +
-                    "window.onPurchaseBillScanned(" +
-                    org.json.JSONObject.quote(extractedText) +
-                    ");}",
-                    null
-                );
+                runOnUiThread(() -> {
+                    webView.evaluateJavascript(
+                        "window.onPurchaseBillScanned(" +
+                        org.json.JSONObject.quote(extractedText) +
+                        ");",
+                        null
+                    );
+                });
 
                 recognizer.close();
             })
@@ -61,19 +80,26 @@ WebView webView;
 
                 recognizer.close();
 
-                runOnUiThread(() ->
+                runOnUiThread(() -> {
                     android.widget.Toast.makeText(
                         MainActivity.this,
-                        "Bill reading failed: " + e.getMessage(),
+                        "OCR Failed: " + e.getMessage(),
                         android.widget.Toast.LENGTH_LONG
-                    ).show()
-                );
+                    ).show();
+                });
             });
 
     } catch (Exception e) {
+
+        android.util.Log.e(
+            "PURCHASE_OCR",
+            "OCR error",
+            e
+        );
+
         android.widget.Toast.makeText(
             MainActivity.this,
-            "Error: " + e.getMessage(),
+            "OCR Error: " + e.getMessage(),
             android.widget.Toast.LENGTH_LONG
         ).show();
     }
