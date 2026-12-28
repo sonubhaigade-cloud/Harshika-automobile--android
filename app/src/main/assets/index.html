@@ -1395,17 +1395,32 @@ $('purchaseFile').onchange=async function(){
 
  try{
 
-  const uri=URL.createObjectURL(file);
+  $('purchaseOCRStatus').textContent='Reading purchase bill...';
 
-  // OCR is handled by Android ML Kit
-  AndroidStorage.scanPurchaseBill(uri);
+try {
 
- }catch(e){
+    const reader = new FileReader();
 
-  $('purchaseOCRStatus').textContent='Unable to read bill.';
-  alert(e.message);
+    reader.onload = function(){
 
- }
+        AndroidStorage.scanPurchaseBill(reader.result);
+
+    };
+
+    reader.onerror = function(){
+
+        $('purchaseOCRStatus').textContent='Unable to read image.';
+
+    };
+
+    reader.readAsDataURL(file);
+
+}catch(e){
+
+    $('purchaseOCRStatus').textContent='Unable to read bill.';
+    alert(e.message);
+
+}
 };
 
 window.onPurchaseBillScanned=function(text){
