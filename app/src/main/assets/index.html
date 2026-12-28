@@ -192,7 +192,10 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
    <div><label>Select product</label><select id="stockProduct"><option value="">-- Select product --</option></select></div>
    <div><label>Quantity to add</label><input id="stockAddQty" type="number" min="1" step="1" value="1"></div>
   </div>
-  <div class="actions"><button class="primary" id="addStock">＋ Add stock</button></div>
+  <div class="actions">
+<button class="secondary" id="scanStockBtn">📷 Scan QR to Add Stock</button>
+<button class="primary" id="addStock">＋ Add stock</button>
+</div>
   <p class="muted">Choose the vehicle category, select a spare part and enter the incoming quantity. Existing stock will increase.</p>
  </div>
  <div class="card"><h2>Category-wise stock</h2>
