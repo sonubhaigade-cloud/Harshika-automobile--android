@@ -28,6 +28,49 @@ public class MainActivity extends Activity {
     private ValueCallback<Uri[]> filePathCallback;
 private static final int FILE_CHOOSER_REQUEST_CODE = 1001;
 WebView webView;
+    private void scanPurchaseBill(String imageUri) {
+    try {
+        Uri uri = Uri.parse(imageUri);
+
+        InputImage image = InputImage.fromFilePath(
+            MainActivity.this, uri
+        );
+
+        com.google.mlkit.vision.text.TextRecognizer recognizer =
+            TextRecognition.getClient(
+                TextRecognizerOptions.DEFAULT_OPTIONS
+            );
+
+        recognizer.process(image)
+            .addOnSuccessListener(result -> {
+
+                String extractedText = result.getText();
+
+                webView.evaluateJavascript(
+                    "if(window.onPurchaseBillScanned){" +
+                    "window.onPurchaseBillScanned(" +
+                    org.json.JSONObject.quote(extractedText) +
+                    ");}",
+                    null
+                );
+
+                recognizer.close();
+            })
+            .addOnFailureListener(e -> {
+                recognizer.close();
+                runOnUiThread(() ->
+                    android.widget.Toast.makeText(
+                        MainActivity.this,
+                        "Bill reading failed: " + e.getMessage(),
+                        android.widget.Toast.LENGTH_LONG
+                    ).show()
+                );
+            });
+
+    } catch (Exception e) {
+        android.util.Log.e("PURCHASE_OCR", "OCR error", e);
+    }
+}
     private PermissionRequest pendingCameraRequest;
 SharedPreferences storage;
 
