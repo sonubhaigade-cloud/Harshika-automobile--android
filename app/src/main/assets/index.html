@@ -1167,24 +1167,182 @@ function loadSettings(){
 
 $('restore').onchange=async e=>{try{let d=JSON.parse(await e.target.files[0].text());if(!Array.isArray(d.products)||!Array.isArray(d.bills))throw Error();products=d.products;bills=d.bills;drafts=Array.isArray(d.drafts)?d.drafts:[];purchases=Array.isArray(d.purchases)?d.purchases:[];expenses=Array.isArray(d.expenses)?d.expenses:[];settings=d.settings||{};persist();loadSettings();renderAll();alert('Backup restored.')}catch{alert('Invalid backup file.')}};
 $('backup').onclick=()=>{try{let data=JSON.stringify({products,bills,drafts,purchases,expenses,settings},null,2);if(window.AndroidStorage && typeof AndroidStorage.saveBackup==='function'){AndroidStorage.saveBackup(data);}else{let blob=new Blob([data],{type:'application/json'});let url=URL.createObjectURL(blob);let a=document.createElement('a');a.href=url;a.download='harshika-automobile-backup.json';a.click();URL.revokeObjectURL(url);}alert('Backup downloaded successfully.');}catch(e){alert('Backup failed: '+e.message);}};
-// Purchase bill upload, expenses and reporting
+// Purchase bill upload and automatic stock update
+
+let purchaseDraftItems=[];
+
 function renderPurchases(){
- $('purchaseRows').innerHTML=purchases.map((p,i)=>`<tr><td>${esc(formatDate(p.date))}</td><td>${esc(p.supplier)}</td><td>${esc(p.invoice)}</td><td>${esc(p.category)}</td><td>${money(p.amount)}</td><td>${p.fileData?`<a href="${p.fileData}" download="${esc(p.fileName||'purchase-bill')}">View / Download</a>`:'—'}</td></tr>`).join('')||'<tr><td colspan="6" class="muted">No purchase records yet.</td></tr>';
+ $('purchaseRows').innerHTML=purchases.map((p,i)=>`
+ <tr>
+ <td>${esc(formatDate(p.date))}</td>
+ <td>${esc(p.supplier)}</td>
+ <td>${esc(p.invoice)}</td>
+ <td>${esc(p.category)}</td>
+ <td>${money(p.amount)}</td>
+ <td>${p.fileData?`<a href="${p.fileData}" download="${esc(p.fileName||'purchase-bill')}">View / Download</a>`:'—'}</td>
+ </tr>`).join('')||
+ '<tr><td colspan="6" class="muted">No purchase records yet.</td></tr>';
 }
+
+function renderPurchaseItems(){
+ $('purchaseItemRows').innerHTML=purchaseDraftItems.map((p,i)=>`
+ <tr>
+ <td>${esc(p.code)}</td>
+ <td>${esc(p.name)}</td>
+ <td>${p.qty}</td>
+ <td>${money(p.rate)}</td>
+ <td>${money(p.qty*p.rate)}</td>
+ <td><button onclick="removePurchaseItem(${i})">Delete</button></td>
+ </tr>`).join('');
+
+ $('purchaseGrandTotal').textContent=
+ purchaseDraftItems.reduce((s,p)=>s+p.qty*p.rate,0).toFixed(2);
+}
+
+window.removePurchaseItem=function(i){
+ purchaseDraftItems.splice(i,1);
+ renderPurchaseItems();
+};
+
 $('purchaseDate').value=new Date().toISOString().slice(0,10);
+
+$('findPurchaseProduct').onclick=()=>{
+ const code=$('purchasePartNumber').value.trim().toLowerCase();
+
+ if(!code){
+  alert('Enter product part number.');
+  return;
+ }
+
+ const product=products.find(p=>
+  String(p.code||'').trim().toLowerCase()===code
+ );
+
+ if(!product){
+  $('purchaseProductName').value='';
+  alert('Product Not Found! Add this product in Products / Stock first.');
+  return;
+ }
+
+ $('purchaseProductName').value=product.name;
+ $('purchaseRate').value=product.buy||0;
+};
+
+$('addPurchaseItem').onclick=()=>{
+ const code=$('purchasePartNumber').value.trim();
+ const product=products.find(p=>
+  String(p.code||'').trim().toLowerCase()===code.toLowerCase()
+ );
+
+ const qty=+$('purchaseQty').value;
+ const rate=+$('purchaseRate').value;
+
+ if(!product){
+  alert('Find an existing product using its part number first.');
+  return;
+ }
+
+ if(!Number.isInteger(qty)||qty<=0||!Number.isFinite(rate)||rate<0){
+  alert('Enter valid quantity and purchase rate.');
+  return;
+ }
+
+ purchaseDraftItems.push({
+  code:product.code,
+  name:product.name,
+  category:product.category,
+  qty,
+  rate
+ });
+
+ renderPurchaseItems();
+
+ $('purchasePartNumber').value='';
+ $('purchaseProductName').value='';
+ $('purchaseQty').value=1;
+ $('purchaseRate').value='';
+};
+
 $('savePurchase').onclick=async()=>{
- const supplier=$('purchaseSupplier').value.trim(),amount=+$('purchaseAmount').value;
- if(!supplier||!Number.isFinite(amount)||amount<=0){alert('Enter supplier name and a valid purchase amount.');return}
+ const supplier=$('purchaseSupplier').value.trim();
+
+ if(!supplier){
+  alert('Enter supplier name.');
+  return;
+ }
+
+ if(purchaseDraftItems.length===0){
+  alert('Please add at least one purchase product.');
+  return;
+ }
+
  const file=$('purchaseFile').files[0];
  let fileData='';
+
  if(file){
-  if(file.size>2*1024*1024){alert('Please upload a file smaller than 2 MB to avoid browser storage limits.');return}
-  fileData=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file)});
+  if(file.size>2*1024*1024){
+   alert('Please upload a file smaller than 2 MB.');
+   return;
+  }
+
+  fileData=await new Promise((resolve,reject)=>{
+   const r=new FileReader();
+   r.onload=()=>resolve(r.result);
+   r.onerror=reject;
+   r.readAsDataURL(file);
+  });
  }
- 
- purchases.unshift({id:Date.now(),supplier,date:$('purchaseDate').value,invoice:$('purchaseInvoice').value,category:$('purchaseCategory').value,amount,fileData,fileName:file?file.name:''});
- persist();renderPurchases();['purchaseSupplier','purchaseInvoice','purchaseAmount'].forEach(id=>$(id).value='');$('purchaseFile').value='';
- alert('Purchase saved successfully.');
+
+ // Verify every product before updating stock
+ for(const item of purchaseDraftItems){
+  const product=products.find(p=>
+   String(p.code||'').trim().toLowerCase()===
+   String(item.code).trim().toLowerCase()
+  );
+
+  if(!product){
+   alert('Product not found: '+item.code);
+   return;
+  }
+ }
+
+ const total=purchaseDraftItems.reduce(
+  (s,p)=>s+p.qty*p.rate,0
+ );
+
+ // Update stock and purchase rate
+ purchaseDraftItems.forEach(item=>{
+  const product=products.find(p=>
+   String(p.code||'').trim().toLowerCase()===
+   String(item.code).trim().toLowerCase()
+  );
+
+  product.stock=(+product.stock||0)+item.qty;
+  product.buy=item.rate;
+ });
+
+ purchases.unshift({
+  id:Date.now(),
+  supplier,
+  date:$('purchaseDate').value,
+  invoice:$('purchaseInvoice').value,
+  category:[...new Set(purchaseDraftItems.map(p=>p.category))].join(', '),
+  amount:total,
+  items:purchaseDraftItems.map(p=>({...p})),
+  fileData,
+  fileName:file?file.name:''
+ });
+
+ persist();
+
+ purchaseDraftItems=[];
+ renderPurchaseItems();
+ renderAll();
+
+ ['purchaseSupplier','purchaseInvoice'].forEach(id=>$(id).value='');
+ $('purchaseFile').value='';
+
+ alert('Purchase saved successfully! Stock updated automatically.');
 };
 function renderExpenses(){
  $('expenseRows').innerHTML=expenses.map((e,i)=>`<tr><td>${esc(formatDate(e.date))}</td><td>${esc(e.type)}</td><td>${esc(e.note||'')}</td><td>${money(e.amount)}</td><td><button class="danger" onclick="deleteExpense(${i})">Delete</button></td></tr>`).join('')||'<tr><td colspan="5" class="muted">No expenses recorded.</td></tr>';
