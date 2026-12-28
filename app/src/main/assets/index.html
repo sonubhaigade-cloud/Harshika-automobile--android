@@ -974,46 +974,60 @@ $('scanStockBtn').onclick=()=>{
 };
 
 // Receive scanned barcode
+// Receive scanned barcode
 window.onBarcodeScanned=function(scannedCode){
 
- const code=String(scannedCode||'').trim();
+const code=String(scannedCode||'').trim();
+if(!code)return;
 
- if(!code)return;
+const index=products.findIndex(p=>
+[p.code,p.barcode,p.partNumber,p.partNo]
+.some(v=>String(v||'').trim().toLowerCase()===code.toLowerCase())
+);
 
- // Product Add / Update scanning
- if(barcodeScanMode==='product'){
-   $('pBarcode').value=code;
-   $('pBarcode').focus();
+// Product Add / Update scanning
+if(barcodeScanMode==='product'){
+$('pBarcode').value=code;
+$('pBarcode').focus();
+alert('Barcode scanned successfully!\nBarcode: '+code);
+barcodeScanMode='stock';
+return;
+}
 
-   alert('Barcode scanned successfully!\nBarcode: '+code);
-   barcodeScanMode='stock';
-   return;
- }
+if(index===-1){
+alert('Product not found! Part number: '+code);
+return;
+}
 
- // Existing Add Stock scanning
- const index=products.findIndex(p=>
-   String(p.code||'').trim().toLowerCase()===code.toLowerCase()
- );
+const product=products[index];
 
- if(index===-1){
-   alert('Product not found! Part number: '+code);
-   return;
- }
+// Billing scanner
+if(barcodeScanMode==='bill'){
 
- const product=products[index];
+$('productSelect').value=String(index);
+$('manualName').value=product.name;
+$('qty').value=1;
+$('rate').value=product.sell||0;
 
- $('stockCategory').value=product.category||'Tractor';
- refreshStockSelect();
+addCart();
 
- $('stockProduct').value=String(index);
+barcodeScanMode='stock';
+alert('Product added to bill: '+product.name);
+return;
+}
 
- alert(
-   'Product found: '+product.name+
-   '\nPart Number: '+product.code+
-   '\nCurrent Stock: '+product.stock
- );
+// Add Stock scanner
+$('stockCategory').value=product.category||'Tractor';
+refreshStockSelect();
+$('stockProduct').value=String(index);
 
- $('stockAddQty').focus();
+alert(
+'Product found: '+product.name+
+'\nPart Number: '+product.code+
+'\nCurrent Stock: '+product.stock
+);
+
+$('stockAddQty').focus();
 };
  function renderHistory(){
 
