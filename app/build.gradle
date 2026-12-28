@@ -19,7 +19,6 @@ dependencies {
 
     // Offline Purchase Bill OCR
     implementation 'com.google.mlkit:text-recognition:16.0.1'
-}
 
     // QR and Barcode scanning
     implementation 'com.journeyapps:zxing-android-embedded:4.3.0'
