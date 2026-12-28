@@ -1348,33 +1348,27 @@ $('savePurchase').onclick=async()=>{
  );
 
  // Update stock and purchase rate
- purchaseDraftItems.forEach(item=>{
-  const product=products.find(p=>
-   String(p.code||'').trim().toLowerCase()===
-   String(item.code).trim().toLowerCase()
-  );
+purchaseDraftItems.forEach(item=>{
+ const product=products.find(p=>
+  String(p.code||'').trim().toLowerCase()===
+  String(item.code||'').trim().toLowerCase()
+ );
 
-  product.stock=(+product.stock||0)+item.qty;
-  product.buy=item.rate;
- });
+ if(product){
+  product.stock=(Number(product.stock)||0)+Number(item.qty);
+  product.buy=Number(item.rate);
+ }
+});
 
- purchases.unshift({
-  id:Date.now(),
-  supplier,
-  date:$('purchaseDate').value,
-  invoice:$('purchaseInvoice').value,
-  category:[...new Set(purchaseDraftItems.map(p=>p.category))].join(', '),
-  amount:total,
-  items:purchaseDraftItems.map(p=>({...p})),
-  fileData,
-  fileName:file?file.name:''
- });
+// Save purchase and updated stock
+persist();
 
- persist();
+// Clear purchase draft
+purchaseDraftItems=[];
 
- purchaseDraftItems=[];
- renderPurchaseItems();
- renderAll();
+// Refresh all screens
+renderAll();
+renderPurchaseItems();
 
  ['purchaseSupplier','purchaseInvoice'].forEach(id=>$(id).value='');
  $('purchaseFile').value='';
