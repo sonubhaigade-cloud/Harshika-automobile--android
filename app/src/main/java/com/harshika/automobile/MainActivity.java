@@ -21,6 +21,9 @@ import android.content.ContentValues;
 import android.provider.MediaStore;
 import java.io.OutputStream;
 import java.io.File; import java.io.FileOutputStream;
+import com.google.mlkit.vision.common.InputImage;
+import com.google.mlkit.vision.text.TextRecognition;
+import com.google.mlkit.vision.text.latin.TextRecognizerOptions;
 public class MainActivity extends Activity {
     private ValueCallback<Uri[]> filePathCallback;
 private static final int FILE_CHOOSER_REQUEST_CODE = 1001;
