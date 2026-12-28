@@ -23,6 +23,7 @@ import java.io.OutputStream;
 import java.io.File; import java.io.FileOutputStream;
 import com.google.mlkit.vision.common.InputImage;
 import com.google.mlkit.vision.text.TextRecognition;
+import com.google.mlkit.vision.text.TextRecognizer;
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions;
 public class MainActivity extends Activity {
     private ValueCallback<Uri[]> filePathCallback;
