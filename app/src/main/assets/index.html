@@ -491,6 +491,15 @@ value="Tractor, Car & Motorcycle Spare Parts & Service">
 </main><script src="html2canvas.min.js"></script><script>
 
 const $=id=>document.getElementById(id);
+ window.onerror = function(message, source, line, column, error) {
+    alert(
+        'JAVASCRIPT ERROR: ' + message +
+        '\nLine: ' + line
+    );
+    return false;
+};
+
+console.log('HARSHIKA JAVASCRIPT STARTED');
 // Storage adapter: some Android HTML viewers block localStorage for file:// pages.
 const memoryStore={};
 function storageGet(key){ let androidValue=null; let localValue=null;
