@@ -548,87 +548,85 @@ function formatDate(d) {
 function nextNo(){return 'HA-'+String(bills.length+1).padStart(4,'0')}
 $('billNo').value=nextNo();$('billDate').value=new Date().toISOString().slice(0,10);
 function tabs(){
+function tabs(){
 
-    const buttons = document.querySelectorAll('nav button');
+const nav = document.querySelector('nav');
 
-    buttons.forEach(button => {
+if (!nav) {
+    console.error('Navigation not found');
+    return;
+}
 
-        button.type = 'button';
+nav.onclick = function(e) {
 
-        button.addEventListener('click', function(e){
+    const button = e.target.closest('button[data-tab]');
 
-            e.preventDefault();
+    if (!button) return;
 
-            const target = this.getAttribute('data-tab');
-            const section = document.getElementById(target);
+    e.preventDefault();
 
-            if(!section){
-                alert('Section not found: ' + target);
-                return;
-            }
+    const target = button.dataset.tab;
+    const section = document.getElementById(target);
 
-            document.querySelectorAll('main > section').forEach(s => {
-                s.classList.add('hidden');
-            });
+    if (!section) {
+        alert('Section not found: ' + target);
+        return;
+    }
 
-            section.classList.remove('hidden');
-
-            document.querySelectorAll('nav button').forEach(b => {
-                b.classList.remove('active');
-            });
-
-            this.classList.add('active');
-
-            try {
-
-                switch(target){
-
-                    case 'billing':
-                        refreshSelect();
-                        renderCart();
-                        break;
-
-                    case 'products':
-                        renderProducts();
-                        refreshStockSelect();
-                        break;
-
-                    case 'history':
-                        renderHistory();
-                        break;
-
-                    case 'purchases':
-                        renderPurchases();
-                        break;
-
-                    case 'expenses':
-                        renderExpenses();
-                        break;
-
-                    case 'reports':
-                        renderReports();
-                        break;
-
-                    case 'drafts':
-                        renderDrafts();
-                        break;
-
-                    case 'settings':
-                        loadSettings();
-                        break;
-
-                }
-
-            } catch(error) {
-
-                console.error('Tab error:', error);
-                alert('Tab error: ' + error.message);
-
-            }
-
-        });
-
+    document.querySelectorAll('main > section').forEach(s => {
+        s.classList.add('hidden');
     });
+
+    section.classList.remove('hidden');
+
+    nav.querySelectorAll('button').forEach(b => {
+        b.classList.remove('active');
+    });
+
+    button.classList.add('active');
+
+    try {
+        switch(target) {
+            case 'billing':
+                refreshSelect();
+                renderCart();
+                break;
+
+            case 'products':
+                renderProducts();
+                refreshStockSelect();
+                break;
+
+            case 'history':
+                renderHistory();
+                break;
+
+            case 'purchases':
+                renderPurchases();
+                break;
+
+            case 'expenses':
+                renderExpenses();
+                break;
+
+            case 'reports':
+                renderReports();
+                break;
+
+            case 'drafts':
+                renderDrafts();
+                break;
+
+            case 'settings':
+                loadSettings();
+                break;
+        }
+
+    } catch(error) {
+        console.error('Tab error:', error);
+        alert('Tab error: ' + error.message);
+    }
+};
 
 }
 function initializeApp() {
