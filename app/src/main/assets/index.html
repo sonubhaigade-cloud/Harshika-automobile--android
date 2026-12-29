@@ -548,37 +548,69 @@ function formatDate(d) {
 function nextNo(){return 'HA-'+String(bills.length+1).padStart(4,'0')}
 $('billNo').value=nextNo();$('billDate').value=new Date().toISOString().slice(0,10);
 function tabs(){
- const buttons=document.querySelectorAll('nav button');
 
- buttons.forEach(button=>{
-  button.onclick=function(e){
-   e.preventDefault();
+const buttons=document.querySelectorAll('nav button');
 
-   const target=this.dataset.tab;
-   const section=document.getElementById(target);
+buttons.forEach(button=>{
 
-   if(!section){
-    alert('Section not found: '+target);
-    return;
-   }
+button.addEventListener('click',function(e){
 
-   document.querySelectorAll('main > section').forEach(s=>{
-    s.classList.add('hidden');
-   });
+e.preventDefault();
 
-   section.classList.remove('hidden');
+const target=this.getAttribute('data-tab');
+const section=document.getElementById(target);
 
-   buttons.forEach(b=>b.classList.remove('active'));
-   this.classList.add('active');
+if(!section){
+alert('Section not found: '+target);
+return;
+}
 
-   try{
-    renderAll();
-   }catch(error){
-    console.error(error);
-    alert('Tab loading error: '+error.message);
-   }
-  };
- });
+document.querySelectorAll('main > section').forEach(s=>{
+s.classList.add('hidden');
+});
+
+section.classList.remove('hidden');
+
+buttons.forEach(b=>{
+b.classList.remove('active');
+});
+
+this.classList.add('active');
+
+try{
+if(target==='billing'){
+refreshSelect();
+renderCart();
+}
+else if(target==='products'){
+renderProducts();
+refreshStockSelect();
+}
+else if(target==='history'){
+renderHistory();
+}
+else if(target==='purchases'){
+renderPurchases();
+}
+else if(target==='expenses'){
+renderExpenses();
+}
+else if(target==='reports'){
+renderReports();
+}
+else if(target==='drafts'){
+renderDrafts();
+}
+}
+catch(error){
+console.error('Tab error:',error);
+alert('Tab loading error: '+error.message);
+}
+
+});
+
+});
+
 }
 function initializeApp() {
     try {
