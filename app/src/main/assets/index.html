@@ -1404,7 +1404,31 @@ function renderDrafts(){
  </tr>
  `).join('')||'<tr><td colspan="5" class="muted">No draft bills saved.</td></tr>';
 }
-function renderAll(){refreshSelect();renderProducts();refreshStockSelect();renderHistory();renderDrafts();renderCart();renderPurchases();renderExpenses();renderReports()}
+function renderAll(){
+
+const tasks = [
+['Products dropdown', refreshSelect],
+['Products', renderProducts],
+['Stock dropdown', refreshStockSelect],
+['Sales History', renderHistory],
+['Draft Bills', renderDrafts],
+['Billing Cart', renderCart],
+['Purchases', renderPurchases],
+['Expenses', renderExpenses],
+['Reports', renderReports]
+];
+
+tasks.forEach(([name, fn]) => {
+try {
+fn();
+console.log(name + ' OK');
+} catch(error) {
+console.error(name + ' ERROR:', error);
+alert(name + ' ERROR: ' + error.message);
+}
+});
+
+}
 $('saveSettings').onclick=()=>{
  settings={
   name:$('shopName').value,
