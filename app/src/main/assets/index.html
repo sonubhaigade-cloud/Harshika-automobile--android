@@ -549,11 +549,10 @@ function nextNo(){return 'HA-'+String(bills.length+1).padStart(4,'0')}
 $('billNo').value=nextNo();$('billDate').value=new Date().toISOString().slice(0,10);
 function tabs(){
 
-const buttons=document.querySelectorAll('nav button');
+document.querySelectorAll('nav button').forEach(button=>{
+button.type='button';
 
-buttons.forEach(button=>{
-
-button.addEventListener('click',function(e){
+button.onclick=function(e){
 
 e.preventDefault();
 
@@ -571,46 +570,55 @@ s.classList.add('hidden');
 
 section.classList.remove('hidden');
 
-buttons.forEach(b=>{
+document.querySelectorAll('nav button').forEach(b=>{
 b.classList.remove('active');
 });
 
 this.classList.add('active');
 
 try{
-if(target==='billing'){
+switch(target){
+case 'billing':
 refreshSelect();
 renderCart();
+break;
+
+ case 'products':
+  renderProducts();
+  refreshStockSelect();
+  break;
+
+ case 'history':
+  renderHistory();
+  break;
+
+ case 'purchases':
+  renderPurchases();
+  break;
+
+ case 'expenses':
+  renderExpenses();
+  break;
+
+ case 'reports':
+  renderReports();
+  break;
+
+ case 'drafts':
+  renderDrafts();
+  break;
+
+ case 'settings':
+  loadSettings();
+  break;
 }
-else if(target==='products'){
-renderProducts();
-refreshStockSelect();
-}
-else if(target==='history'){
-renderHistory();
-}
-else if(target==='purchases'){
-renderPurchases();
-}
-else if(target==='expenses'){
-renderExpenses();
-}
-else if(target==='reports'){
-renderReports();
-}
-else if(target==='drafts'){
-renderDrafts();
-}
-}
-catch(error){
+
+}catch(error){
 console.error('Tab error:',error);
-alert('Tab loading error: '+error.message);
+alert('Tab error: '+error.message);
 }
-
+};
 });
-
-});
-
 }
 function initializeApp() {
     try {
