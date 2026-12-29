@@ -621,28 +621,44 @@ alert('Tab error: '+error.message);
 });
 }
 function initializeApp() {
-    try {
-        tabs();
-        loadSettings();
-        renderAll();
 
-        const productSelect = $('productSelect');
+console.log('Harshika Automobile starting...');
 
-        if (productSelect) {
-            productSelect.onchange = () => {
-                let p = products[+productSelect.value];
+try {
+    tabs();
+    console.log('Tabs initialized');
+} catch(error) {
+    console.error('Tabs initialization error:', error);
+}
 
-                if (p) {
-                    $('manualName').value = p.name;
-                    $('rate').value = p.sell;
-                    $('gstRate').value = p.gst;
-                }
-            };
+try {
+    loadSettings();
+} catch(error) {
+    console.error('Settings error:', error);
+}
+
+try {
+    renderAll();
+} catch(error) {
+    console.error('Render error:', error);
+}
+
+const productSelect = $('productSelect');
+
+if (productSelect) {
+    productSelect.onchange = () => {
+        let p = products[+productSelect.value];
+
+        if (p) {
+            $('manualName').value = p.name;
+            $('rate').value = p.sell;
+            $('gstRate').value = p.gst;
         }
+    };
+}
 
-    } catch(error) {
-        console.error('App initialization error:', error);
-    }
+console.log('Harshika Automobile initialization completed');
+
 }
 
 if (document.readyState === 'loading') {
