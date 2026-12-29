@@ -623,33 +623,59 @@ function initializeApp() {
 
 console.log('Harshika Automobile starting...');
 
+// 1. Initialize tabs
 try {
     tabs();
     console.log('Tabs initialized');
+} catch (error) {
+    console.error('Tabs error:', error);
+}
 
+// 2. Load settings
+try {
     loadSettings();
     console.log('Settings loaded');
+} catch (error) {
+    console.error('Settings error:', error);
+}
 
+// 3. Set invoice number
+try {
+    const billNoInput = document.getElementById('billNo');
+
+    if (billNoInput) {
+        billNoInput.value = nextNo();
+    }
+} catch (error) {
+    console.error('Invoice number error:', error);
+}
+
+// 4. Set today's date
+try {
+    const billDateInput = document.getElementById('billDate');
+
+    if (billDateInput) {
+        const today = new Date();
+        const yyyy = today.getFullYear();
+        const mm = String(today.getMonth() + 1).padStart(2, '0');
+        const dd = String(today.getDate()).padStart(2, '0');
+
+        billDateInput.value = `${yyyy}-${mm}-${dd}`;
+    }
+} catch (error) {
+    console.error('Date error:', error);
+}
+
+// 5. Load all sections
+try {
     renderAll();
- // FIX: Automatic Invoice Number and Date
-
-const billNoInput = document.getElementById('billNo');
-const billDateInput = document.getElementById('billDate');
-
-if (billNoInput) {
-    billNoInput.value = nextNo();
-}
-
-if (billDateInput) {
-    const today = new Date();
-    const yyyy = today.getFullYear();
-    const mm = String(today.getMonth() + 1).padStart(2, '0');
-    const dd = String(today.getDate()).padStart(2, '0');
-
-    billDateInput.value = `${yyyy}-${mm}-${dd}`;
-}
     console.log('All sections rendered');
+} catch (error) {
+    console.error('Render error:', error);
+}
 
+// 6. Product selection
+try {
     const productSelect = $('productSelect');
 
     if (productSelect) {
@@ -663,10 +689,8 @@ if (billDateInput) {
             }
         };
     }
-
 } catch (error) {
-    console.error('Initialization error:', error);
-    alert('App initialization error: ' + error.message);
+    console.error('Product selection error:', error);
 }
 
 console.log('Harshika Automobile initialization completed');
