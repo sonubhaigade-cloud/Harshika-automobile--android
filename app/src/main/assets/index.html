@@ -627,34 +627,30 @@ console.log('Harshika Automobile starting...');
 try {
     tabs();
     console.log('Tabs initialized');
-} catch(error) {
-    console.error('Tabs initialization error:', error);
-}
 
-try {
     loadSettings();
-} catch(error) {
-    console.error('Settings error:', error);
-}
+    console.log('Settings loaded');
 
-try {
     renderAll();
-} catch(error) {
-    console.error('Render error:', error);
-}
+    console.log('All sections rendered');
 
-const productSelect = $('productSelect');
+    const productSelect = $('productSelect');
 
-if (productSelect) {
-    productSelect.onchange = () => {
-        let p = products[+productSelect.value];
+    if (productSelect) {
+        productSelect.onchange = () => {
+            let p = products[+productSelect.value];
 
-        if (p) {
-            $('manualName').value = p.name;
-            $('rate').value = p.sell;
-            $('gstRate').value = p.gst;
-        }
-    };
+            if (p) {
+                $('manualName').value = p.name;
+                $('rate').value = p.sell;
+                $('gstRate').value = p.gst;
+            }
+        };
+    }
+
+} catch (error) {
+    console.error('Initialization error:', error);
+    alert('App initialization error: ' + error.message);
 }
 
 console.log('Harshika Automobile initialization completed');
@@ -662,9 +658,9 @@ console.log('Harshika Automobile initialization completed');
 }
 
 if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initializeApp);
+document.addEventListener('DOMContentLoaded', initializeApp);
 } else {
-    initializeApp();
+initializeApp();
 }
 
 function refreshSelect() {
