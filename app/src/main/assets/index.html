@@ -1805,11 +1805,17 @@ persist();
 
 purchaseDraftItems=[];
 
-renderProducts();
-renderPurchases();
-renderReports();
+renderAll();
+renderPurchaseItems();
 
-alert('Purchase saved successfully! Stock updated.');
+['purchaseSupplier','purchaseInvoice'].forEach(id=>{
+    $(id).value='';
+});
+
+$('purchaseFile').value='';
+
+alert('Purchase saved successfully! Stock updated automatically.');
+};
 // Clear purchase draft
 purchaseDraftItems=[];
 
