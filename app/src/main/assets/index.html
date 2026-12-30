@@ -1633,66 +1633,98 @@ $('purchaseFile').onchange = function() {
 
 // Receive scanned purchase bill text from Android
 // Automatic purchase bill OCR processing
+// Automatic Purchase Bill OCR Processing
 window.onPurchaseBillScanned = function(text) {
 
-    $('purchaseOCRStatus').textContent = 'Processing bill...';
+    const status = $('purchaseOCRStatus');
 
-    console.log('PURCHASE OCR:', text);
+    status.textContent = 'Processing purchase bill...';
+
+    console.log('PURCHASE OCR TEXT:', text);
 
     if (!text || !text.trim()) {
-        $('purchaseOCRStatus').textContent = 'No text found.';
-        alert('Could not read bill. Please upload a clear photo.');
+        status.textContent = 'No text found.';
+        alert('Could not read purchase bill.');
         return;
     }
+
+    const normalize = value =>
+        String(value || '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g, '');
 
     const lines = text.split(/\r?\n/);
 
     let found = 0;
+    let missing = [];
 
-    lines.forEach(line => {
+    products.forEach(product => {
 
-        const clean = line.trim();
+        const code = String(
+            product.code ||
+            product.partNumber ||
+            product.partNo ||
+            product.barcode || ''
+        ).trim();
 
-        if (!clean) return;
+        if (!code) return;
 
-        products.forEach(product => {
+        const key = normalize(code);
 
-            const code = String(product.code || '').trim();
+        const matchingLine = lines.find(line =>
+            normalize(line).includes(key)
+        );
 
-            if (!code || code.length < 2) return;
+        if (!matchingLine) return;
 
-            if (clean.toLowerCase().includes(code.toLowerCase())) {
+        if (purchaseDraftItems.some(p =>
+            normalize(p.code) === key
+        )) return;
 
-                if (purchaseDraftItems.some(p => p.code === code)) {
-                    return;
-                }
+        // Extract quantity and rate from invoice line
+        const numbers = matchingLine.match(/\d+(?:\.\d+)?/g) || [];
 
-                purchaseDraftItems.push({
-                    code: product.code,
-                    name: product.name,
-                    category: product.category,
-                    qty: 1,
-                    rate: Number(product.buy || 0)
-                });
+        let qty = 1;
+        let rate = Number(product.buy || 0);
 
-                found++;
-            }
+        if (numbers.length >= 3) {
+            qty = Number(numbers[numbers.length - 3]) || 1;
+            rate = Number(numbers[numbers.length - 2]) || rate;
+        }
 
+        purchaseDraftItems.push({
+            code: code,
+            name: product.name,
+            category: product.category,
+            qty: qty,
+            rate: rate
         });
+
+        found++;
 
     });
 
     renderPurchaseItems();
 
     if (found > 0) {
-        $('purchaseOCRStatus').textContent =
-            found + ' products identified. Check quantities and rates.';
 
-        alert(found + ' products found. Please verify quantities and rates.');
+        status.textContent =
+            found + ' products identified. Verify quantities and rates.';
+
+        alert(
+            found +
+            ' products found. Check Purchase Items before saving.'
+        );
+
     } else {
-        $('purchaseOCRStatus').textContent = 'No matching products found.';
 
-        alert('No matching part numbers found in existing stock.');
+        status.textContent =
+            'No matching products found in existing stock.';
+
+        alert(
+            'No matching products found. Check whether invoice part numbers exist in Products / Stock.'
+        );
+
     }
 };
 $('savePurchase').onclick=async()=>{
