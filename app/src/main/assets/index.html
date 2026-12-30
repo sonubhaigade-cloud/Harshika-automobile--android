@@ -1603,24 +1603,68 @@ $('purchaseFile').onchange = function() {
 
 
 // Receive scanned purchase bill text from Android
+// Automatic purchase bill OCR processing
 window.onPurchaseBillScanned = function(text) {
 
-    $('purchaseOCRStatus').textContent = 'Bill reading completed!';
+    $('purchaseOCRStatus').textContent = 'Processing bill...';
 
-    console.log('PURCHASE BILL TEXT:', text);
+    console.log('PURCHASE OCR:', text);
 
-    alert('Bill text extracted successfully!');
+    if (!text || !text.trim()) {
+        $('purchaseOCRStatus').textContent = 'No text found.';
+        alert('Could not read bill. Please upload a clear photo.');
+        return;
+    }
 
-};
+    const lines = text.split(/\r?\n/);
 
-window.onPurchaseBillScanned=function(text){
+    let found = 0;
 
- $('purchaseOCRStatus').textContent='Bill reading completed!';
+    lines.forEach(line => {
 
- console.log('PURCHASE BILL TEXT:',text);
+        const clean = line.trim();
 
- alert('Bill text extracted successfully! Next we will identify products and quantities.');
+        if (!clean) return;
 
+        products.forEach(product => {
+
+            const code = String(product.code || '').trim();
+
+            if (!code || code.length < 2) return;
+
+            if (clean.toLowerCase().includes(code.toLowerCase())) {
+
+                if (purchaseDraftItems.some(p => p.code === code)) {
+                    return;
+                }
+
+                purchaseDraftItems.push({
+                    code: product.code,
+                    name: product.name,
+                    category: product.category,
+                    qty: 1,
+                    rate: Number(product.buy || 0)
+                });
+
+                found++;
+            }
+
+        });
+
+    });
+
+    renderPurchaseItems();
+
+    if (found > 0) {
+        $('purchaseOCRStatus').textContent =
+            found + ' products identified. Check quantities and rates.';
+
+        alert(found + ' products found. Please verify quantities and rates.');
+    } else {
+        $('purchaseOCRStatus').textContent = 'No matching products found.';
+
+        alert('No matching part numbers found in existing stock.');
+    }
 };
 $('savePurchase').onclick=async()=>{
  const supplier=$('purchaseSupplier').value.trim();
