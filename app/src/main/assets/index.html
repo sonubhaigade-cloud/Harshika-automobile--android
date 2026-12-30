@@ -1741,10 +1741,7 @@ const product=findPurchaseProduct(item.code);
 
  // Update stock and purchase rate
 purchaseDraftItems.forEach(item=>{
- const product=products.find(p=>
-  String(p.code||'').trim().toLowerCase()===
-  String(item.code||'').trim().toLowerCase()
- );
+ const product=findPurchaseProduct(item.code);
 
  if(product){
   product.stock=(Number(product.stock)||0)+Number(item.qty);
