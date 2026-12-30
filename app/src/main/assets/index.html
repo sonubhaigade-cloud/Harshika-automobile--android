@@ -1613,7 +1613,17 @@ $('purchaseFile').onchange = function() {
     }
 };
 
+// Receive scanned purchase bill text from Android
+window.onPurchaseBillScanned = function(text) {
 
+    $('purchaseOCRStatus').textContent =
+        'Bill reading completed!';
+
+    console.log('PURCHASE BILL TEXT:', text);
+
+    alert('Bill text extracted successfully! Next we will identify products and quantities.');
+
+};
 // Receive scanned purchase bill text from Android
 window.onPurchaseBillScanned = function(text) {
 
