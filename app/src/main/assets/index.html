@@ -1727,10 +1727,7 @@ $('savePurchase').onclick=async()=>{
 
  // Verify every product before updating stock
  for(const item of purchaseDraftItems){
-  const product=products.find(p=>
-   String(p.code||'').trim().toLowerCase()===
-   String(item.code).trim().toLowerCase()
-  );
+const product=findPurchaseProduct(item.code);
 
   if(!product){
    alert('Product not found: '+item.code);
