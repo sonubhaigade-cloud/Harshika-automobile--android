@@ -1525,9 +1525,17 @@ $('findPurchaseProduct').onclick=()=>{
 
 $('addPurchaseItem').onclick=()=>{
  const code=$('purchasePartNumber').value.trim();
- const product=products.find(p=>
-  String(p.code||'').trim().toLowerCase()===code.toLowerCase()
- );
+ const normalizeCode = v =>
+ String(v || '').trim().toLowerCase().replace(/[\s-]/g,'');
+
+const product=products.find(p =>
+ [
+  p.code,
+  p.partNumber,
+  p.partNo,
+  p.barcode
+ ].some(v => normalizeCode(v) === normalizeCode(code))
+);
 
  const qty=+$('purchaseQty').value;
  const rate=+$('purchaseRate').value;
