@@ -1583,13 +1583,12 @@ $('addPurchaseItem').onclick=()=>{
  }
 
  purchaseDraftItems.push({
-  code:product.code,
-  name:product.name,
-  category:product.category,
-  qty,
-  rate
- });
-
+  code: product.code || product.partNumber || product.partNo || product.barcode || code,
+  name: product.name,
+  category: product.category,
+  qty: qty,
+  rate: rate
+});
  renderPurchaseItems();
 
  $('purchasePartNumber').value='';
