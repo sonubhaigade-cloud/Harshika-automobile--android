@@ -1516,21 +1516,29 @@ window.removePurchaseItem=function(i){
 
 $('purchaseDate').value=new Date().toISOString().slice(0,10);
 
+const normalizeCode = v =>
+ String(v || '').trim().toLowerCase().replace(/[\s-]/g,'');
+
 $('findPurchaseProduct').onclick=()=>{
- const code=$('purchasePartNumber').value.trim().toLowerCase();
+ const code=$('purchasePartNumber').value.trim();
 
  if(!code){
   alert('Enter product part number.');
   return;
  }
 
- const product=products.find(p=>
-  String(p.code||'').trim().toLowerCase()===code
+ const product=products.find(p =>
+  [
+   p.code,
+   p.partNumber,
+   p.partNo,
+   p.barcode
+  ].some(v => normalizeCode(v) === normalizeCode(code))
  );
 
  if(!product){
   $('purchaseProductName').value='';
-  alert('Product Not Found! Add this product in Products / Stock first.');
+  alert('Product Not Found! Check part number.');
   return;
  }
 
@@ -1538,26 +1546,17 @@ $('findPurchaseProduct').onclick=()=>{
  $('purchaseRate').value=product.buy||0;
 };
 
-const product=products.find(p =>
- [
-  p.code,
-  p.partNumber,
-  p.partNo,
-  p.barcode
- ].some(v => normalizeCode(v) === normalizeCode(code))
-);
+$('addPurchaseItem').onclick=()=>{
  const code=$('purchasePartNumber').value.trim();
- const normalizeCode = v =>
- String(v || '').trim().toLowerCase().replace(/[\s-]/g,'');
 
-const product=products.find(p =>
- [
-  p.code,
-  p.partNumber,
-  p.partNo,
-  p.barcode
- ].some(v => normalizeCode(v) === normalizeCode(code))
-);
+ const product=products.find(p =>
+  [
+   p.code,
+   p.partNumber,
+   p.partNo,
+   p.barcode
+  ].some(v => normalizeCode(v) === normalizeCode(code))
+ );
 
  const qty=+$('purchaseQty').value;
  const rate=+$('purchaseRate').value;
