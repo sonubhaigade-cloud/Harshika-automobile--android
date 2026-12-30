@@ -1755,7 +1755,22 @@ purchaseDraftItems.forEach(item=>{
  }
 });
 
-// Save purchase and updated stock
+// Save purchase record
+purchases.unshift({
+ date: $('purchaseDate').value,
+ supplier: supplier,
+ invoice: $('purchaseInvoice').value.trim(),
+ items: purchaseDraftItems.map(item => ({
+  code: item.code,
+  name: item.name,
+  qty: Number(item.qty),
+  rate: Number(item.rate)
+ })),
+ total: total,
+ file: fileData
+});
+
+// Save stock and purchase history
 persist();
 
 // Clear purchase draft
