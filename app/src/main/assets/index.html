@@ -707,6 +707,17 @@ try {
 
 console.log('Harshika Automobile initialization completed');
 
+// Open Billing tab after initialization
+const billingButton = document.querySelector(
+    'nav button[data-tab="billing"]'
+);
+
+if (billingButton) {
+    billingButton.click();
+} else {
+    console.error('Billing button not found');
+}
+
 }
 
 if (document.readyState === 'loading') {
