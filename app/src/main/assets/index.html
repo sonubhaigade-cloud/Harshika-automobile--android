@@ -1215,23 +1215,29 @@ window.onBarcodeScanned=function(scannedCode){
 const code=String(scannedCode||'').trim();
 if(!code)return;
 
-const index=products.findIndex(p=>
-[p.code,p.barcode,p.partNumber,p.partNo]
-.some(v=>String(v||'').trim().toLowerCase()===code.toLowerCase())
-);
-
 // Product Add / Update scanning
 if(barcodeScanMode==='product'){
-$('pBarcode').value=code;
-$('pBarcode').focus();
-alert('Barcode scanned successfully!\nBarcode: '+code);
-barcodeScanMode='stock';
-return;
+
+ $('pBarcode').value=code;
+ $('pBarcode').focus();
+
+ alert('Barcode scanned successfully!\nBarcode: '+code);
+
+ barcodeScanMode='stock';
+ return;
 }
 
+// Find existing product
+const index=products.findIndex(p=>
+ [p.code,p.barcode,p.partNumber,p.partNo]
+ .some(v=>
+  String(v||'').trim().toLowerCase()===code.toLowerCase()
+ )
+);
+
 if(index===-1){
-alert('Product not found! Part number: '+code);
-return;
+ alert('Product not found! Part number: '+code);
+ return;
 }
 
 const product=products[index];
@@ -1239,30 +1245,34 @@ const product=products[index];
 // Billing scanner
 if(barcodeScanMode==='bill'){
 
-$('productSelect').value=String(index);
-$('manualName').value=product.name;
-$('qty').value=1;
-$('rate').value=product.sell||0;
+ $('productSelect').value=String(index);
+ $('manualName').value=product.name;
+ $('qty').value=1;
+ $('rate').value=product.sell||0;
 
-addCart();
+ addCart();
 
-barcodeScanMode='stock';
-alert('Product added to bill: '+product.name);
-return;
+ barcodeScanMode='stock';
+
+ alert('Product added to bill: '+product.name);
+ return;
 }
 
 // Add Stock scanner
 $('stockCategory').value=product.category||'Tractor';
+
 refreshStockSelect();
+
 $('stockProduct').value=String(index);
 
 alert(
-'Product found: '+product.name+
-'\nPart Number: '+product.code+
-'\nCurrent Stock: '+product.stock
+ 'Product found: '+product.name+
+ '\nPart Number: '+product.code+
+ '\nCurrent Stock: '+product.stock
 );
 
 $('stockAddQty').focus();
+
 };
  function renderHistory(){
 
