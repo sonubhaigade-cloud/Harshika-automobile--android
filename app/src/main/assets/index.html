@@ -1830,7 +1830,7 @@ $('saveExpense').onclick=()=>{
  if(!Number.isFinite(amount)||amount<=0){alert('Enter a valid expense amount.');return}
  expenses.unshift({date:$('expenseDate').value,type:$('expenseType').value,amount,note:$('expenseNote').value.trim()});
  persist();renderExpenses();$('expenseAmount').value='';$('expenseNote').value='';renderReports();alert('Expense saved.');
- 
+ };
 function deleteExpense(i){if(confirm('Delete this expense?')){expenses.splice(i,1);persist();renderExpenses();renderReports()}}
 function monthKey(date){return String(date||'').slice(0,7)}
 function billMatchesCategory(b,cat){return cat==='All'||(b.items||[]).some(x=>(x.category||'Other')===cat)}
