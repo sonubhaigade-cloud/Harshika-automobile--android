@@ -1487,9 +1487,9 @@ function renderPurchases(){
  <td>${esc(formatDate(p.date))}</td>
  <td>${esc(p.supplier)}</td>
  <td>${esc(p.invoice)}</td>
- <td>${esc(p.category)}</td>
- <td>${money(p.amount)}</td>
- <td>${p.fileData?`<a href="${p.fileData}" download="${esc(p.fileName||'purchase-bill')}">View / Download</a>`:'—'}</td>
+ <td>${esc((p.items||[]).map(item=>item.category||'').filter(Boolean).join(', '))}</td>
+<td>${money(p.total||0)}</td>
+<td>${p.file?`<a href="${p.file}" download="purchase-bill">View / Download</a>`:'—'}</td>
  </tr>`).join('')||
  '<tr><td colspan="6" class="muted">No purchase records yet.</td></tr>';
 }
