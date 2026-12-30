@@ -1728,6 +1728,7 @@ window.onPurchaseBillScanned = function(text) {
     }
 };
 $('savePurchase').onclick=async()=>{
+
  const supplier=$('purchaseSupplier').value.trim();
 
  if(!supplier){
@@ -1757,78 +1758,59 @@ $('savePurchase').onclick=async()=>{
   });
  }
 
-// Verify every product before updating stock
-for(const item of purchaseDraftItems){
+ // Verify products
+ for(const item of purchaseDraftItems){
+  const product=findPurchaseProduct(item.code);
 
- const product=findPurchaseProduct(item.code);
-
- if(!product){
-  alert('Product not found: '+item.code);
-  return;
+  if(!product){
+   alert('Product not found: '+item.code);
+   return;
+  }
  }
-}
 
-const total=purchaseDraftItems.reduce(
- (s,p)=>s+p.qty*p.rate,0
-);
+ const total=purchaseDraftItems.reduce(
+  (s,p)=>s+p.qty*p.rate,0
+ );
 
-// Update stock and purchase rate
-purchaseDraftItems.forEach(item=>{
+ // Update stock
+ purchaseDraftItems.forEach(item=>{
+  const product=findPurchaseProduct(item.code);
 
- const product=findPurchaseProduct(item.code);
-
- if(product){
   product.stock=(Number(product.stock)||0)+Number(item.qty);
   product.buy=Number(item.rate);
- }
-});
+ });
 
-// Save purchase record
-purchases.unshift({
- date:$('purchaseDate').value,
- supplier:supplier,
- invoice:$('purchaseInvoice').value.trim(),
+ // Save purchase record
+ purchases.unshift({
+  date:$('purchaseDate').value,
+  supplier:supplier,
+  invoice:$('purchaseInvoice').value.trim(),
+  items:purchaseDraftItems.map(item=>({
+   code:item.code,
+   name:item.name,
+   qty:Number(item.qty),
+   rate:Number(item.rate)
+  })),
+  total:total,
+  file:fileData
+ });
 
- items:purchaseDraftItems.map(item=>({
-  code:item.code,
-  name:item.name,
-  qty:Number(item.qty),
-  rate:Number(item.rate)
- })),
+ // Save data
+ persist();
 
- total:total,
- file:fileData
-});
+ // Clear purchase form
+ purchaseDraftItems=[];
 
-// Save stock and purchase history
-persist();
-
-purchaseDraftItems=[];
-
-renderAll();
-renderPurchaseItems();
-
-['purchaseSupplier','purchaseInvoice'].forEach(id=>{
-    $(id).value='';
-});
-
-$('purchaseFile').value='';
-
-alert('Purchase saved successfully! Stock updated automatically.');
-};
-// Clear purchase draft
-purchaseDraftItems=[];
-
-// Refresh all screens
-renderAll();
-renderPurchaseItems();
-
- ['purchaseSupplier','purchaseInvoice'].forEach(id=>$(id).value='');
+ $('purchaseSupplier').value='';
+ $('purchaseInvoice').value='';
  $('purchaseFile').value='';
 
+ // Refresh screens
+ renderAll();
+
  alert('Purchase saved successfully! Stock updated automatically.');
+
 };
- function findPurchaseProduct(code){
  const key=String(code||'').trim().toLowerCase().replace(/[\s-]/g,'');
 
  return products.find(p=>
