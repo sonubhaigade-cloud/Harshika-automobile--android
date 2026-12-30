@@ -554,95 +554,91 @@ function formatDate(d) {
         : d;
 }
 function nextNo(){return 'HA-'+String(bills.length+1).padStart(4,'0')}
-
 function tabs() {
+const buttons = document.querySelectorAll('nav button[data-tab]');
+const sections = document.querySelectorAll('main section[id]');
 
-    const buttons = document.querySelectorAll('nav button');
-    const sections = document.querySelectorAll('main > section');
+console.log('Buttons found:', buttons.length);
+console.log('Sections found:', sections.length);
 
-    buttons.forEach(button => {
+if (!buttons.length || !sections.length) {
+    console.error('Tabs or sections missing');
+    return;
+}
 
-        button.type = 'button';
+buttons.forEach(button => {
 
-        button.addEventListener('click', function(e) {
+    button.type = 'button';
 
-            e.preventDefault();
+    button.onclick = function(e) {
 
-            const tabName = this.getAttribute('data-tab');
+        e.preventDefault();
 
-            if (!tabName) {
-                console.error('Missing data-tab attribute');
-                return;
-            }
+        const tabName = this.dataset.tab;
+        const selectedSection = document.getElementById(tabName);
 
-            // Hide all sections
-            sections.forEach(section => {
-                section.style.display = 'none';
-            });
+        if (!selectedSection) {
+            console.error('Missing section:', tabName);
+            return;
+        }
 
-            // Remove active class
-            buttons.forEach(btn => {
-                btn.classList.remove('active');
-            });
-
-            // Show selected section
-            const selectedSection = document.getElementById(tabName);
-
-            if (selectedSection) {
-                selectedSection.style.display = 'block';
-                this.classList.add('active');
-            } else {
-                console.error('Section not found:', tabName);
-            }
-
-            // Refresh selected tab
-            try {
-                switch (tabName) {
-                    case 'billing':
-                        renderCart();
-                        break;
-
-                    case 'products':
-                        renderProducts();
-                        break;
-
-                    case 'history':
-                        renderHistory();
-                        break;
-
-                    case 'purchases':
-                        renderPurchases();
-                        break;
-
-                    case 'expenses':
-                        renderExpenses();
-                        break;
-
-                    case 'reports':
-                        renderReports();
-                        break;
-
-                    case 'drafts':
-                        renderDrafts();
-                        break;
-
-                    case 'settings':
-                        loadSettings();
-                        break;
-                }
-            } catch (error) {
-                console.error('Tab error:', error);
-            }
-
+        buttons.forEach(btn => {
+            btn.classList.remove('active');
         });
 
-    });
+        sections.forEach(section => {
+            section.classList.add('hidden');
+            section.style.display = 'none';
+        });
 
-    // Open Billing tab by default
-    if (buttons.length > 0) {
-        buttons[0].click();
-    }
+        selectedSection.classList.remove('hidden');
+        selectedSection.style.display = 'block';
+
+        this.classList.add('active');
+
+        try {
+            switch (tabName) {
+                case 'billing':
+                    renderCart();
+                    break;
+                case 'products':
+                    renderProducts();
+                    break;
+                case 'history':
+                    renderHistory();
+                    break;
+                case 'purchases':
+                    renderPurchases();
+                    break;
+                case 'expenses':
+                    renderExpenses();
+                    break;
+                case 'reports':
+                    renderReports();
+                    break;
+                case 'drafts':
+                    renderDrafts();
+                    break;
+                case 'settings':
+                    loadSettings();
+                    break;
+            }
+        } catch (error) {
+            console.error('Tab error:', error);
+        }
+    };
+});
+
+const billingButton = document.querySelector(
+    'nav button[data-tab="billing"]'
+);
+
+if (billingButton) {
+    billingButton.click();
 }
+
+}
+
 function initializeApp() {
 
 console.log('Harshika Automobile starting...');
