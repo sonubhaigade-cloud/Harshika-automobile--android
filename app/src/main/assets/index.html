@@ -1558,47 +1558,72 @@ $('addPurchaseItem').onclick=()=>{
  $('purchaseRate').value='';
 };
 // Automatic offline purchase bill OCR
-$('purchaseFile').onchange=async function(){
+$('purchaseFile').onchange = function() {
 
- const file=this.files[0];
+    const file = this.files[0];
 
- if(!file)return;
+    if (!file) return;
 
- if(file.type==='application/pdf'){
-  alert('Please select a bill photo. PDF scanning will be added separately.');
-  return;
- }
+    if (file.type === 'application/pdf') {
+        alert('Please select a bill photo. PDF scanning will be added separately.');
+        return;
+    }
 
- $('purchaseOCRStatus').textContent='Reading purchase bill...';
+    $('purchaseOCRStatus').textContent = 'Reading purchase bill...';
 
- try{
+    try {
 
-  $('purchaseOCRStatus').textContent='Reading purchase bill...';
+        if (!window.AndroidStorage ||
+            typeof AndroidStorage.scanPurchaseBill !== 'function') {
 
-try {
+            throw new Error('Android OCR service not available.');
+        }
 
-    const reader = new FileReader();
+        const reader = new FileReader();
 
-    reader.onload = function(){
+        reader.onload = function() {
 
-        AndroidStorage.scanPurchaseBill(reader.result);
+            try {
 
-    };
+                AndroidStorage.scanPurchaseBill(reader.result);
 
-    reader.onerror = function(){
+            } catch (e) {
 
-        $('purchaseOCRStatus').textContent='Unable to read image.';
+                $('purchaseOCRStatus').textContent =
+                    'Unable to scan bill.';
 
-    };
+                alert(e.message);
+            }
+        };
 
-    reader.readAsDataURL(file);
+        reader.onerror = function() {
 
-}catch(e){
+            $('purchaseOCRStatus').textContent =
+                'Unable to read image.';
+        };
 
-    $('purchaseOCRStatus').textContent='Unable to read bill.';
-    alert(e.message);
+        reader.readAsDataURL(file);
 
-}
+    } catch (e) {
+
+        $('purchaseOCRStatus').textContent =
+            'Unable to read bill.';
+
+        alert(e.message);
+    }
+};
+
+
+// Receive scanned purchase bill text from Android
+window.onPurchaseBillScanned = function(text) {
+
+    $('purchaseOCRStatus').textContent =
+        'Bill reading completed!';
+
+    console.log('PURCHASE BILL TEXT:', text);
+
+    alert('Bill text extracted successfully! Next we will identify products and quantities.');
+
 };
 
 window.onPurchaseBillScanned=function(text){
