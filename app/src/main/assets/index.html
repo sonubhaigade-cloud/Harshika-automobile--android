@@ -1757,22 +1757,24 @@ $('savePurchase').onclick=async()=>{
   });
  }
 
- // Verify every product before updating stock
- for(const item of purchaseDraftItems){
-const product=findPurchaseProduct(item.code);
+// Verify every product before updating stock
+for(const item of purchaseDraftItems){
 
-  if(!product){
-   alert('Product not found: '+item.code);
-   return;
-  }
+ const product=findPurchaseProduct(item.code);
+
+ if(!product){
+  alert('Product not found: '+item.code);
+  return;
  }
+}
 
- const total=purchaseDraftItems.reduce(
-  (s,p)=>s+p.qty*p.rate,0
- );
+const total=purchaseDraftItems.reduce(
+ (s,p)=>s+p.qty*p.rate,0
+);
 
- // Update stock and purchase rate
+// Update stock and purchase rate
 purchaseDraftItems.forEach(item=>{
+
  const product=findPurchaseProduct(item.code);
 
  if(product){
@@ -1783,22 +1785,31 @@ purchaseDraftItems.forEach(item=>{
 
 // Save purchase record
 purchases.unshift({
- date: $('purchaseDate').value,
- supplier: supplier,
- invoice: $('purchaseInvoice').value.trim(),
- items: purchaseDraftItems.map(item => ({
-  code: item.code,
-  name: item.name,
-  qty: Number(item.qty),
-  rate: Number(item.rate)
+ date:$('purchaseDate').value,
+ supplier:supplier,
+ invoice:$('purchaseInvoice').value.trim(),
+
+ items:purchaseDraftItems.map(item=>({
+  code:item.code,
+  name:item.name,
+  qty:Number(item.qty),
+  rate:Number(item.rate)
  })),
- total: total,
- file: fileData
+
+ total:total,
+ file:fileData
 });
 
 // Save stock and purchase history
 persist();
 
+purchaseDraftItems=[];
+
+renderProducts();
+renderPurchases();
+renderReports();
+
+alert('Purchase saved successfully! Stock updated.');
 // Clear purchase draft
 purchaseDraftItems=[];
 
