@@ -1523,7 +1523,14 @@ $('findPurchaseProduct').onclick=()=>{
  $('purchaseRate').value=product.buy||0;
 };
 
-$('addPurchaseItem').onclick=()=>{
+const product=products.find(p =>
+ [
+  p.code,
+  p.partNumber,
+  p.partNo,
+  p.barcode
+ ].some(v => normalizeCode(v) === normalizeCode(code))
+);
  const code=$('purchasePartNumber').value.trim();
  const normalizeCode = v =>
  String(v || '').trim().toLowerCase().replace(/[\s-]/g,'');
