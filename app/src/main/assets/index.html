@@ -1565,7 +1565,7 @@ $('purchaseFile').onchange = function() {
     if (!file) return;
 
     if (file.type === 'application/pdf') {
-        alert('Please select a bill photo. PDF scanning will be added separately.');
+        alert('Please select a bill photo.');
         return;
     }
 
@@ -1575,64 +1575,41 @@ $('purchaseFile').onchange = function() {
 
         if (!window.AndroidStorage ||
             typeof AndroidStorage.scanPurchaseBill !== 'function') {
-
             throw new Error('Android OCR service not available.');
         }
 
         const reader = new FileReader();
 
         reader.onload = function() {
-
             try {
-
                 AndroidStorage.scanPurchaseBill(reader.result);
-
             } catch (e) {
-
-                $('purchaseOCRStatus').textContent =
-                    'Unable to scan bill.';
-
+                $('purchaseOCRStatus').textContent = 'Unable to scan bill.';
                 alert(e.message);
             }
         };
 
         reader.onerror = function() {
-
-            $('purchaseOCRStatus').textContent =
-                'Unable to read image.';
+            $('purchaseOCRStatus').textContent = 'Unable to read image.';
         };
 
         reader.readAsDataURL(file);
 
     } catch (e) {
-
-        $('purchaseOCRStatus').textContent =
-            'Unable to read bill.';
-
+        $('purchaseOCRStatus').textContent = 'Unable to read bill.';
         alert(e.message);
     }
 };
 
+
 // Receive scanned purchase bill text from Android
 window.onPurchaseBillScanned = function(text) {
 
-    $('purchaseOCRStatus').textContent =
-        'Bill reading completed!';
+    $('purchaseOCRStatus').textContent = 'Bill reading completed!';
 
     console.log('PURCHASE BILL TEXT:', text);
 
-    alert('Bill text extracted successfully! Next we will identify products and quantities.');
-
-};
-// Receive scanned purchase bill text from Android
-window.onPurchaseBillScanned = function(text) {
-
-    $('purchaseOCRStatus').textContent =
-        'Bill reading completed!';
-
-    console.log('PURCHASE BILL TEXT:', text);
-
-    alert('Bill text extracted successfully! Next we will identify products and quantities.');
+    alert('Bill text extracted successfully!');
 
 };
 
