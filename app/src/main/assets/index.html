@@ -724,14 +724,26 @@ initializeApp();
 }
 
 function refreshSelect() {
-    let s = $('productSelect');
 
-    s.innerHTML = '<option value="">-- Select item --</option>' +
-        products.map((p,i) =>
-            `<option value="${i}">${esc(p.category||'Tractor')} · ${esc(p.name)} (${p.stock} in stock)</option>`
+    const s = document.getElementById('productSelect');
+
+    if (!s) {
+        console.error('Product Select element not found');
+        return;
+    }
+
+    s.innerHTML =
+        '<option value="">-- Select item --</option>' +
+
+        products.map((p, i) =>
+            `<option value="${i}">
+                ${esc(p.category || 'Tractor')} ·
+                ${esc(p.name)} (${p.stock} in stock)
+            </option>`
         ).join('');
-}
 
+    console.log('Product selection refreshed:', products.length);
+}
  
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function addCart(){
