@@ -1806,18 +1806,17 @@ $('savePurchase').onclick=async()=>{
  });
 
  // Save data
-    persist();
+persist();
 
-    // Clear purchase form
-    purchaseDraftItems = [];
+// Clear purchase form
+purchaseDraftItems = [];
 
-    $('purchaseSupplier').value = '';
-    $('purchaseInvoice').value = '';
-    $('purchaseFile').value = '';
+$('purchaseSupplier').value = '';
+$('purchaseInvoice').value = '';
+$('purchaseFile').value = '';
 
-    // Refresh screens
-    renderAll();
-    
+// Refresh screens
+renderAll();
 renderPurchaseItems();
 
 // Success message
@@ -1825,19 +1824,17 @@ alert('Purchase saved successfully! Stock updated automatically.');
 
 };
 
- // Clear purchase form
- purchaseDraftItems=[];
+// Find purchase product by part number
+function findPurchaseProduct(code){
+ const key=String(code||'').trim().toLowerCase().replace(/[\s-]/g,'');
 
- $('purchaseSupplier').value='';
- $('purchaseInvoice').value='';
- $('purchaseFile').value='';
-
- // Refresh screens
- renderAll();
-
- alert('Purchase saved successfully! Stock updated automatically.');
-
-};
+ return products.find(p=>
+  [p.code,p.partNumber,p.partNo,p.barcode]
+   .some(v=>
+    String(v||'').trim().toLowerCase().replace(/[\s-]/g,'')===key
+   )
+ );
+}
  function findPurchaseProduct(code){
  const key=String(code||'').trim().toLowerCase().replace(/[\s-]/g,'');
 
