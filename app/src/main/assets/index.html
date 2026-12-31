@@ -1835,16 +1835,7 @@ function findPurchaseProduct(code){
    )
  );
 }
- function findPurchaseProduct(code){
- const key=String(code||'').trim().toLowerCase().replace(/[\s-]/g,'');
-
- return products.find(p=>
-  [p.code,p.partNumber,p.partNo,p.barcode]
-   .some(v=>
-    String(v||'').trim().toLowerCase().replace(/[\s-]/g,'')===key
-   )
- );
-}
+ 
 function renderExpenses(){
  $('expenseRows').innerHTML=expenses.map((e,i)=>`<tr><td>${esc(formatDate(e.date))}</td><td>${esc(e.type)}</td><td>${esc(e.note||'')}</td><td>${money(e.amount)}</td><td><button class="danger" onclick="deleteExpense(${i})">Delete</button></td></tr>`).join('')||'<tr><td colspan="5" class="muted">No expenses recorded.</td></tr>';
 }
