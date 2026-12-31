@@ -1806,28 +1806,21 @@ $('savePurchase').onclick=async()=>{
  });
 
  // Save data
- persist();
-// Clear purchase draft after successful save
-purchaseDraftItems = [];
+    persist();
 
-// Refresh all application screens
-renderAll();
-renderPurchaseItems();
-// Clear purchase form
-purchaseDraftItems = [];
+    // Clear purchase form
+    purchaseDraftItems = [];
 
-['purchaseSupplier', 'purchaseInvoice'].forEach(id => {
-    $(id).value = '';
-});
+    $('purchaseSupplier').value = '';
+    $('purchaseInvoice').value = '';
+    $('purchaseFile').value = '';
 
-$('purchaseFile').value = '';
+    // Refresh screens
+    renderAll();
+    renderPurchaseItems();
 
-// Refresh all screens
-renderAll();
-renderPurchaseItems();
-
-// Success message
-alert('Purchase saved successfully! Stock updated automatically.');
+    // Success message
+    alert('Purchase saved successfully! Stock updated automatically.');
 
 };
 renderPurchaseItems();
