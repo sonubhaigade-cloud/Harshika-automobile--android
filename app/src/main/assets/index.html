@@ -1807,7 +1807,24 @@ $('savePurchase').onclick=async()=>{
 
  // Save data
  persist();
+// Clear purchase draft after successful save
+purchaseDraftItems = [];
 
+// Refresh all application screens
+renderAll();
+renderPurchaseItems();
+
+// Clear purchase form
+['purchaseSupplier','purchaseInvoice'].forEach(id => {
+    $(id).value = '';
+});
+
+$('purchaseFile').value = '';
+
+// Success message
+alert('Purchase saved successfully! Stock updated automatically.');
+
+};
  // Clear purchase form
  purchaseDraftItems=[];
 
