@@ -1813,18 +1813,24 @@ purchaseDraftItems = [];
 // Refresh all application screens
 renderAll();
 renderPurchaseItems();
-
 // Clear purchase form
-['purchaseSupplier','purchaseInvoice'].forEach(id => {
+purchaseDraftItems = [];
+
+['purchaseSupplier', 'purchaseInvoice'].forEach(id => {
     $(id).value = '';
 });
 
 $('purchaseFile').value = '';
 
+// Refresh all screens
+renderAll();
+renderPurchaseItems();
+
 // Success message
 alert('Purchase saved successfully! Stock updated automatically.');
 
 };
+
  // Clear purchase form
  purchaseDraftItems=[];
 
