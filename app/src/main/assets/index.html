@@ -1658,6 +1658,11 @@ if (!text || !text.trim()) {
 
 console.log('PURCHASE OCR TEXT:', text);
 
+alert(
+    'OCR READ THIS TEXT:\n\n' +
+    String(text).substring(0, 3000)
+);
+
 const normalize = value =>
     String(value || '').toLowerCase().replace(/[^a-z0-9]/g, '');
 
