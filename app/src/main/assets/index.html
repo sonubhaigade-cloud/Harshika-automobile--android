@@ -1650,7 +1650,8 @@ window.onPurchaseBillScanned = function(text) {
     const status = $('purchaseOCRStatus');
 
     status.textContent = 'Processing purchase bill...';
-
+status.textContent = text;
+alert(text);
     if (!text || !text.trim()) {
         status.textContent = 'No text found.';
         alert('Could not read purchase bill.');
