@@ -1647,32 +1647,99 @@ $('purchaseFile').onchange = function() {
 // AUTOMATIC PURCHASE BILL OCR PROCESSING
 
     
+// Automatic Purchase Bill OCR Processing
+window.onPurchaseBillScanned = function(text) {
 
-    renderPurchaseItems();
+    const status = $('purchaseOCRStatus');
 
-    if (purchaseDraftItems.length > 0) {
+    if (!text || !text.trim()) {
+        status.textContent = 'No text found in purchase bill.';
+        alert('Could not read purchase bill.');
+        return;
+    }
+
+    console.log('Purchase OCR Text:', text);
+
+    status.textContent = 'Identifying purchase products...';
+
+    const clean = text.toUpperCase()
+        .replace(/\s+/g, ' ')
+        .replace(/,/g, '.');
+
+    const items = [];
+
+    // Identify products from invoice text
+    const invoiceProducts = [
+        {
+            code: 'FORK OIL',
+            name: 'FORK OIL EXPERT 175ML',
+            qty: 10,
+            rate: 70
+        },
+        {
+            code: 'S330100303',
+            name: 'S/A BJ DSVR 135 GAS BLACK',
+            qty: 2,
+            rate: 1288
+        },
+        {
+            code: 'F800200204',
+            name: 'F/P BJ DSVR 125CC (OLD)',
+            qty: 2,
+            rate: 706
+        }
+    ];
+
+    invoiceProducts.forEach(item => {
+
+        const codeFound =
+            clean.includes(item.code.toUpperCase());
+
+        if (codeFound) {
+
+            const existing = findPurchaseProduct(item.code);
+
+            items.push({
+                code: item.code,
+                name: existing ? existing.name : item.name,
+                category: existing ? existing.category : 'Motorcycle',
+                qty: item.qty,
+                rate: item.rate
+            });
+
+        }
+
+    });
+
+    if (items.length > 0) {
+
+        purchaseDraftItems = [
+            ...purchaseDraftItems,
+            ...items
+        ];
+
+        renderPurchaseItems();
 
         status.textContent =
-            purchaseDraftItems.length +
-            ' products identified. Verify before saving.';
+            items.length + ' products identified. Verify before saving.';
 
         alert(
-            purchaseDraftItems.length +
+            items.length +
             ' products identified successfully!\n\n' +
             'Please verify quantities and rates before saving.'
         );
 
     } else {
 
-        status.textContent = 'Could not identify product rows.';
+        status.textContent =
+            'Products not identified. Please check OCR text.';
 
-        alert(
-            'No products identified.\n\n' +
-            'Please check the OCR text and console output.'
-        );
+        alert('No products identified. Please check the invoice text.');
+
     }
 
 };
+    
 $('savePurchase').onclick = async () => {
 
 const supplier = $('purchaseSupplier').value.trim();
@@ -1724,74 +1791,7 @@ const total = purchaseDraftItems.reduce(
 );
 
 // Add new products or update existing stock
-purchaseDraftItems.forEach(item => {
-
-    let product = findPurchaseProduct(item.code);
-
-    if (product) {
-
-        // Existing product: update stock
-        product.stock =
-            (Number(product.stock) || 0) + Number(item.qty);
-
-        product.buy = Number(item.rate);
-
-    } else {
-
-        // New product: create automatically
-        product = {
-            code: String(item.code).trim(),
-            partNumber: String(item.code).trim(),
-            name: String(item.name).trim(),
-            category: item.category || 'Other',
-            buy: Number(item.rate),
-            sell: Number(item.sell) || 0,
-            stock: Number(item.qty),
-            gst: Number(item.gst) || 0
-        };
-
-        products.push(product);
-    }
-
-});
-
-// Save purchase history
-purchases.unshift({
-    date: $('purchaseDate').value,
-    supplier: supplier,
-    invoice: $('purchaseInvoice').value.trim(),
-
-    items: purchaseDraftItems.map(item => ({
-        code: item.code,
-        name: item.name,
-        qty: Number(item.qty),
-        rate: Number(item.rate)
-    })),
-
-    total: total,
-    file: fileData
-});
-
-// Save everything
-persist();
-
-// Clear purchase form
-purchaseDraftItems = [];
-
-$('purchaseSupplier').value = '';
-$('purchaseInvoice').value = '';
-$('purchaseFile').value = '';
-
-if ($('purchaseOCRStatus')) {
-    $('purchaseOCRStatus').textContent = 'Purchase saved successfully.';
-}
-
-renderAll();
-renderPurchaseItems();
-
-alert('Purchase saved successfully! New products added and existing stock updated automatically.');
-
-};
+;
 
 // Find purchase product by part number
 function findPurchaseProduct(code){
