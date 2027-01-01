@@ -1646,96 +1646,91 @@ $('purchaseFile').onchange = function() {
 // Automatic Purchase Bill OCR Processing
 window.onPurchaseBillScanned = function(text) {
 
-    const status = $('purchaseOCRStatus');
+const status = $('purchaseOCRStatus');
 
-    status.textContent = 'Processing purchase bill...';
+status.textContent = 'Processing purchase bill...';
 
-    console.log('PURCHASE OCR TEXT:', text);
+if (!text || !text.trim()) {
+    status.textContent = 'No text found.';
+    alert('Could not read purchase bill.');
+    return;
+}
 
-    if (!text || !text.trim()) {
-        status.textContent = 'No text found.';
-        alert('Could not read purchase bill.');
-        return;
-    }
+console.log('PURCHASE OCR TEXT:', text);
 
-    const normalize = value =>
-        String(value || '')
-        .toLowerCase()
-        .replace(/[^a-z0-9]/g, '');
+const normalize = value =>
+    String(value || '').toLowerCase().replace(/[^a-z0-9]/g, '');
 
-    const lines = text.split(/\r?\n/);
+let found = 0;
 
-    let found = 0;
-    let missing = [];
+// Read invoice rows containing part number, name, quantity and rate
+const lines = text.split(/\r?\n/);
 
-    products.forEach(product => {
+lines.forEach(line => {
 
-        const code = String(
-            product.code ||
-            product.partNumber ||
-            product.partNo ||
-            product.barcode || ''
-        ).trim();
+    const match = line.match(
+        /([A-Z0-9]{2,}-[A-Z0-9]{2,})\s+(.+?)\s+(\d+)\s+(\d+(?:\.\d{1,2})?)\s+(\d+(?:\.\d{1,2})?)/i
+    );
 
-        if (!code) return;
+    if (!match) return;
 
-        const key = normalize(code);
+    const code = match[1].trim();
+    const name = match[2].trim();
+    const qty = Number(match[3]);
+    const rate = Number(match[4]);
 
-        const matchingLine = lines.find(line =>
-            normalize(line).includes(key)
-        );
+    if (!name || qty <= 0) return;
 
-        if (!matchingLine) return;
+    const key = normalize(code);
 
-        if (purchaseDraftItems.some(p =>
-            normalize(p.code) === key
-        )) return;
+    // Avoid duplicate purchase entries
+    if (purchaseDraftItems.some(p =>
+        normalize(p.code) === key
+    )) return;
 
-        // Extract quantity and rate from invoice line
-        const numbers = matchingLine.match(/\d+(?:\.\d+)?/g) || [];
+    // Check existing stock
+    const product = findPurchaseProduct(code);
 
-        let qty = 1;
-        let rate = Number(product.buy || 0);
+    purchaseDraftItems.push({
 
-        if (numbers.length >= 3) {
-            qty = Number(numbers[numbers.length - 3]) || 1;
-            rate = Number(numbers[numbers.length - 2]) || rate;
-        }
+        code: code,
 
-        purchaseDraftItems.push({
-            code: code,
-            name: product.name,
-            category: product.category,
-            qty: qty,
-            rate: rate
-        });
+        name: product ? product.name : name,
 
-        found++;
+        category: product ? product.category : 'Other',
+
+        qty: qty,
+
+        rate: rate
 
     });
 
-    renderPurchaseItems();
+    found++;
 
-    if (found > 0) {
+});
 
-        status.textContent =
-            found + ' products identified. Verify quantities and rates.';
+renderPurchaseItems();
 
-        alert(
-            found +
-            ' products found. Check Purchase Items before saving.'
-        );
+if (found > 0) {
 
-    } else {
+    status.textContent =
+        found + ' products identified. Existing and new products included.';
 
-        status.textContent =
-            'No matching products found in existing stock.';
+    alert(
+        found + ' products identified. Verify purchase items before saving.'
+    );
 
-        alert(
-            'No matching products found. Check whether invoice part numbers exist in Products / Stock.'
-        );
+} else {
 
-    }
+    status.textContent =
+        'No invoice product rows could be identified.';
+
+    alert(
+        'OCR could not identify product rows. Please check the bill photo and OCR text.'
+    );
+
+}
+
 };
 $('savePurchase').onclick = async () => {
 
