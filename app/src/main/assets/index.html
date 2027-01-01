@@ -1737,75 +1737,106 @@ window.onPurchaseBillScanned = function(text) {
 
     }
 };
-$('savePurchase').onclick=async()=>{
+$('savePurchase').onclick = async () => {
 
- const supplier=$('purchaseSupplier').value.trim();
+const supplier = $('purchaseSupplier').value.trim();
 
- if(!supplier){
-  alert('Enter supplier name.');
-  return;
- }
+if (!supplier) {
+    alert('Enter supplier name.');
+    return;
+}
 
- if(purchaseDraftItems.length===0){
-  alert('Please add at least one purchase product.');
-  return;
- }
+if (purchaseDraftItems.length === 0) {
+    alert('Please add at least one purchase product.');
+    return;
+}
 
- const file=$('purchaseFile').files[0];
- let fileData='';
+// Validate purchase items
+for (const item of purchaseDraftItems) {
 
- if(file){
-  if(file.size>2*1024*1024){
-   alert('Please upload a file smaller than 2 MB.');
-   return;
-  }
+    if (!item.code || !item.name) {
+        alert('Product part number and name are required.');
+        return;
+    }
 
-  fileData=await new Promise((resolve,reject)=>{
-   const r=new FileReader();
-   r.onload=()=>resolve(r.result);
-   r.onerror=reject;
-   r.readAsDataURL(file);
-  });
- }
+    if (Number(item.qty) <= 0 || Number(item.rate) < 0) {
+        alert('Check purchase quantity and rate.');
+        return;
+    }
+}
 
- // Verify products
- for(const item of purchaseDraftItems){
-  const product=findPurchaseProduct(item.code);
+const file = $('purchaseFile').files[0];
+let fileData = '';
 
-  if(!product){
-   alert('Product not found: '+item.code);
-   return;
-  }
- }
+if (file) {
 
- const total=purchaseDraftItems.reduce(
-  (s,p)=>s+p.qty*p.rate,0
- );
+    if (file.size > 2 * 1024 * 1024) {
+        alert('Please upload a file smaller than 2 MB.');
+        return;
+    }
 
- // Update stock
- purchaseDraftItems.forEach(item=>{
-  const product=findPurchaseProduct(item.code);
+    fileData = await new Promise((resolve, reject) => {
+        const r = new FileReader();
+        r.onload = () => resolve(r.result);
+        r.onerror = reject;
+        r.readAsDataURL(file);
+    });
+}
 
-  product.stock=(Number(product.stock)||0)+Number(item.qty);
-  product.buy=Number(item.rate);
- });
+const total = purchaseDraftItems.reduce(
+    (s, p) => s + Number(p.qty) * Number(p.rate), 0
+);
 
- // Save purchase record
- purchases.unshift({
-  date:$('purchaseDate').value,
-  supplier:supplier,
-  invoice:$('purchaseInvoice').value.trim(),
-  items:purchaseDraftItems.map(item=>({
-   code:item.code,
-   name:item.name,
-   qty:Number(item.qty),
-   rate:Number(item.rate)
-  })),
-  total:total,
-  file:fileData
- });
+// Add new products or update existing stock
+purchaseDraftItems.forEach(item => {
 
- // Save data
+    let product = findPurchaseProduct(item.code);
+
+    if (product) {
+
+        // Existing product: update stock
+        product.stock =
+            (Number(product.stock) || 0) + Number(item.qty);
+
+        product.buy = Number(item.rate);
+
+    } else {
+
+        // New product: create automatically
+        product = {
+            code: String(item.code).trim(),
+            partNumber: String(item.code).trim(),
+            name: String(item.name).trim(),
+            category: item.category || 'Other',
+            buy: Number(item.rate),
+            sell: Number(item.sell) || 0,
+            stock: Number(item.qty),
+            gst: Number(item.gst) || 0
+        };
+
+        products.push(product);
+    }
+
+});
+
+// Save purchase history
+purchases.unshift({
+    date: $('purchaseDate').value,
+    supplier: supplier,
+    invoice: $('purchaseInvoice').value.trim(),
+
+    items: purchaseDraftItems.map(item => ({
+        code: item.code,
+        name: item.name,
+        qty: Number(item.qty),
+        rate: Number(item.rate)
+    })),
+
+    total: total,
+    file: fileData
+});
+
+// Save everything
 persist();
 
 // Clear purchase form
@@ -1815,12 +1846,14 @@ $('purchaseSupplier').value = '';
 $('purchaseInvoice').value = '';
 $('purchaseFile').value = '';
 
-// Refresh screens
+if ($('purchaseOCRStatus')) {
+    $('purchaseOCRStatus').textContent = 'Purchase saved successfully.';
+}
+
 renderAll();
 renderPurchaseItems();
 
-// Success message
-alert('Purchase saved successfully! Stock updated automatically.');
+alert('Purchase saved successfully! New products added and existing stock updated automatically.');
 
 };
 
