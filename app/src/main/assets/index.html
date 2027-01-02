@@ -1782,8 +1782,7 @@ mrp: Number(existing?.sell || existing?.mrp || 0)
     }
 
 };
-    
-$('savePurchase').onclick = async () => {
+    $('savePurchase').onclick = async () => {
 
     const supplier = $('purchaseSupplier').value.trim();
 
@@ -1792,24 +1791,26 @@ $('savePurchase').onclick = async () => {
         return;
     }
 
-    if (purchaseDraftItems.length === 0) {
-        alert('Please add at least one purchase product.');
+    if (!purchaseDraftItems.length) {
+        alert('Add at least one product.');
         return;
     }
 
+    // Validate all items before changing stock
     for (const item of purchaseDraftItems) {
 
         if (!item.code || !item.name) {
-            alert('Product part number and name are required.');
+            alert('Product code and name are required.');
             return;
         }
 
         if (
+            !Number.isInteger(Number(item.qty)) ||
             Number(item.qty) <= 0 ||
             Number(item.rate) < 0 ||
             Number(item.mrp) < 0
         ) {
-            alert('Please check quantity, purchase rate and MRP.');
+            alert('Check quantity, purchase rate and MRP.');
             return;
         }
     }
@@ -1820,40 +1821,59 @@ $('savePurchase').onclick = async () => {
     if (file) {
 
         if (file.size > 2 * 1024 * 1024) {
-            alert('Please upload a file smaller than 2 MB.');
+            alert('Bill file must be smaller than 2 MB.');
             return;
         }
 
         fileData = await new Promise((resolve, reject) => {
-            const r = new FileReader();
-            r.onload = () => resolve(r.result);
-            r.onerror = reject;
-            r.readAsDataURL(file);
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = reject;
+            reader.readAsDataURL(file);
         });
     }
 
-    const total = purchaseDraftItems.reduce(
-        (s, p) => s + Number(p.qty) * Number(p.rate), 0
-    );
-
-    // Update existing products and stock
+    // Update existing products or create new products
     for (const item of purchaseDraftItems) {
 
         let product = findPurchaseProduct(item.code);
 
-        if (!product) {
-            alert('Product not found: ' + item.code);
-            return;
+        if (product) {
+
+            product.stock =
+                Number(product.stock || 0) + Number(item.qty);
+
+            product.buy = Number(item.rate);
+            product.sell = Number(item.mrp);
+
+        } else {
+
+            const category =
+                ['Tractor', 'Car', 'Motorcycle'].includes(item.category)
+                ? item.category
+                : 'Motorcycle';
+
+            product = {
+                category: category,
+                name: item.name,
+                code: item.code,
+                barcode: '',
+                buy: Number(item.rate),
+                sell: Number(item.mrp),
+                stock: Number(item.qty),
+                gst: 18
+            };
+
+            products.push(product);
         }
-
-        product.stock = Number(product.stock || 0) + Number(item.qty);
-
-        product.buy = Number(item.rate);
-        product.sell = Number(item.mrp);
     }
 
-    // Save purchase record
-    purchases.push({
+    const total = purchaseDraftItems.reduce(
+        (sum, item) =>
+            sum + Number(item.qty) * Number(item.rate), 0
+    );
+
+    purchases.unshift({
 
         id: Date.now(),
 
@@ -1863,13 +1883,13 @@ $('savePurchase').onclick = async () => {
 
         invoice: $('purchaseInvoice').value.trim(),
 
-        items: purchaseDraftItems.map(p => ({
-            code: p.code,
-            name: p.name,
-            category: p.category,
-            qty: Number(p.qty),
-            rate: Number(p.rate),
-            mrp: Number(p.mrp)
+        items: purchaseDraftItems.map(item => ({
+            code: item.code,
+            name: item.name,
+            category: item.category || 'Motorcycle',
+            qty: Number(item.qty),
+            rate: Number(item.rate),
+            mrp: Number(item.mrp)
         })),
 
         total: total,
@@ -1878,21 +1898,18 @@ $('savePurchase').onclick = async () => {
 
     });
 
-    // Save all data
     persist();
 
-    // Clear purchase form
     purchaseDraftItems = [];
 
     $('purchaseSupplier').value = '';
     $('purchaseInvoice').value = '';
     $('purchaseFile').value = '';
 
-    // Refresh screens
     renderAll();
     renderPurchaseItems();
 
-    alert('Purchase saved successfully! Stock updated automatically.');
+    alert('Purchase saved! Stock updated successfully.');
 
 };
 // Find purchase product by part number
