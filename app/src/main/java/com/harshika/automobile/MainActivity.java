@@ -296,6 +296,131 @@ public boolean onShowFileChooser(
             });
         }
         @JavascriptInterface
+public void sharePurchaseOrder(String json) {
+
+    runOnUiThread(() -> {
+        PdfDocument document = new PdfDocument();
+
+        try {
+            JSONObject po = new JSONObject(json);
+            JSONArray items = po.getJSONArray("items");
+
+            int pageNumber = 1;
+            int y = 50;
+
+            PdfDocument.PageInfo pageInfo =
+                new PdfDocument.PageInfo.Builder(595, 842, pageNumber).create();
+
+            PdfDocument.Page page = document.startPage(pageInfo);
+            Canvas canvas = page.getCanvas();
+
+            Paint paint = new Paint();
+            paint.setTextSize(12);
+
+            Paint bold = new Paint();
+            bold.setTextSize(16);
+            bold.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
+
+            canvas.drawText("HARSHIKA AUTOMOBILE", 40, y, bold);
+            y += 25;
+
+            paint.setTextSize(11);
+            canvas.drawText("PURCHASE ORDER", 40, y, paint);
+            y += 25;
+
+            canvas.drawText("PO Number: " + po.optString("number"), 40, y, paint);
+            y += 20;
+            canvas.drawText("Date: " + po.optString("date"), 40, y, paint);
+            y += 20;
+            canvas.drawText("Supplier: " + po.optString("supplier"), 40, y, paint);
+            y += 20;
+            canvas.drawText("Mobile: " + po.optString("mobile"), 40, y, paint);
+            y += 20;
+            canvas.drawText("Delivery Date: " + po.optString("deliveryDate"), 40, y, paint);
+            y += 30;
+
+            canvas.drawText("Part Number", 40, y, bold);
+            canvas.drawText("Product", 140, y, bold);
+            canvas.drawText("Qty", 350, y, bold);
+            canvas.drawText("Rate", 400, y, bold);
+            canvas.drawText("Total", 480, y, bold);
+            y += 25;
+
+            for (int i = 0; i < items.length(); i++) {
+
+                if (y > 780) {
+                    document.finishPage(page);
+                    pageNumber++;
+
+                    pageInfo = new PdfDocument.PageInfo.Builder(
+                        595, 842, pageNumber
+                    ).create();
+
+                    page = document.startPage(pageInfo);
+                    canvas = page.getCanvas();
+                    y = 50;
+                }
+
+                JSONObject item = items.getJSONObject(i);
+
+                String code = item.optString("code");
+                String name = item.optString("name");
+
+                canvas.drawText(code, 40, y, paint);
+                canvas.drawText(name.length() > 28 ? name.substring(0, 28) : name, 140, y, paint);
+                canvas.drawText(item.optString("qty"), 350, y, paint);
+                canvas.drawText(item.optString("rate"), 400, y, paint);
+
+                double total = item.optDouble("qty") * item.optDouble("rate");
+                canvas.drawText(String.format(java.util.Locale.US, "%.2f", total), 480, y, paint);
+
+                y += 25;
+            }
+
+            y += 25;
+            canvas.drawText(
+                "Grand Total: Rs. " + po.optString("total"),
+                400, y, bold
+            );
+
+            document.finishPage(page);
+
+            File folder = new File(getCacheDir(), "purchase_orders");
+            folder.mkdirs();
+
+            String poNumber = po.optString("number", "Purchase_Order");
+            poNumber = poNumber.replaceAll("[^a-zA-Z0-9_-]", "_");
+
+            File pdfFile = new File(folder, poNumber + ".pdf");
+
+            FileOutputStream output = new FileOutputStream(pdfFile);
+            document.writeTo(output);
+            output.close();
+            document.close();
+
+            Uri pdfUri = FileProvider.getUriForFile(
+                MainActivity.this,
+                getPackageName() + ".fileprovider",
+                pdfFile
+            );
+
+            Intent shareIntent = new Intent(Intent.ACTION_SEND);
+            shareIntent.setType("application/pdf");
+            shareIntent.putExtra(Intent.EXTRA_STREAM, pdfUri);
+            shareIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+
+            startActivity(Intent.createChooser(
+                shareIntent,
+                "Share Purchase Order PDF"
+            ));
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            document.close();
+        }
+    });
+}
+        @JavascriptInterface
 public void scanPurchaseBill(String uri) {
     MainActivity.this.scanPurchaseBill(uri);
 }
