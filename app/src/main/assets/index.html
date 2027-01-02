@@ -572,6 +572,78 @@ let purchases=loadStore('ha_purchases',[]);
 let expenses=loadStore('ha_expenses',[]);
 let editingDraftId=null;
 let settings=loadStore('ha_settings',{});
+ let vehicleCategories = loadStore('ha_categories', [
+'Tractor',
+'Car',
+'Motorcycle'
+]);
+
+function renderCategoryOptions() {
+
+const select = document.getElementById('categorySelect');
+
+if (select) {
+    select.innerHTML = vehicleCategories.map(category =>
+        `<option value="${esc(category)}">${esc(category)}</option>`
+    ).join('');
+}
+
+const productCategory = document.getElementById('pCategory');
+
+if (productCategory) {
+    const currentValue = productCategory.value;
+
+    productCategory.innerHTML = vehicleCategories.map(category =>
+        `<option value="${esc(category)}">${esc(category)}</option>`
+    ).join('');
+
+    if (vehicleCategories.includes(currentValue)) {
+        productCategory.value = currentValue;
+    }
+}
+
+}
+
+document.getElementById('renameCategory').addEventListener('click', function() {
+
+const oldName = document.getElementById('categorySelect').value;
+const newName = document.getElementById('newCategoryName').value.trim();
+
+if (!newName) {
+    alert('Please enter a new category name.');
+    return;
+}
+
+if (vehicleCategories.some(c => c.toLowerCase() === newName.toLowerCase())) {
+    alert('This category name already exists.');
+    return;
+}
+
+if (!confirm('Rename ' + oldName + ' to ' + newName + '?')) {
+    return;
+}
+
+vehicleCategories = vehicleCategories.map(category =>
+    category === oldName ? newName : category
+);
+
+products.forEach(product => {
+    if (product.category === oldName) {
+        product.category = newName;
+    }
+});
+
+persist();
+storageSet('ha_categories', JSON.stringify(vehicleCategories));
+
+renderCategoryOptions();
+renderAll();
+
+document.getElementById('newCategoryName').value = '';
+
+alert('Category renamed successfully!');
+
+});
 let cart=[],currentInvoice=null;
 function persist(){storageSet('ha_products',JSON.stringify(products));storageSet('ha_bills',JSON.stringify(bills));storageSet('ha_drafts',JSON.stringify(drafts));storageSet('ha_purchases',JSON.stringify(purchases));storageSet('ha_expenses',JSON.stringify(expenses));storageSet('ha_settings',JSON.stringify(settings));}
 function money(n){return '₹'+Number(n||0).toFixed(2)}
