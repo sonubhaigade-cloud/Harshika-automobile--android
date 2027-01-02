@@ -1553,18 +1553,17 @@ window.updatePurchaseItem=function(i,field,value){
 
  if(!purchaseDraftItems[i]) return;
 
- purchaseDraftItems[i][field]=Number(value);
+ const number=Number(value);
 
- $('purchaseGrandTotal').textContent =
- purchaseDraftItems.reduce(
-  (s,p)=>s+Number(p.qty)*Number(p.rate),0
- ).toFixed(2);
+ if(!Number.isFinite(number)) return;
 
-};
+ if(field==='qty' && number<1) return;
+ if((field==='rate'||field==='mrp') && number<0) return;
 
-window.removePurchaseItem=function(i){
- purchaseDraftItems.splice(i,1);
+ purchaseDraftItems[i][field]=number;
+
  renderPurchaseItems();
+
 };
 
 $('purchaseDate').value=new Date().toISOString().slice(0,10);
