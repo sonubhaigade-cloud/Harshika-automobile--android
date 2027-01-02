@@ -1961,6 +1961,74 @@ mrp: Number(product.sell || product.mrp || 0)
  $('purchaseQty').value=1;
  $('purchaseRate').value='';
 };
+
+ // Render Purchase Order Items
+function renderPOItems() {
+
+$('poItemRows').innerHTML = poDraftItems.map((p, i) => `
+    <tr>
+        <td>${esc(p.code)}</td>
+        <td>${esc(p.name)}</td>
+        <td>${esc(p.category)}</td>
+        <td>${p.qty}</td>
+        <td>${money(p.rate)}</td>
+        <td>${money(p.qty * p.rate)}</td>
+        <td>
+            <button type="button"
+            onclick="removePOItem(${i})">Delete</button>
+        </td>
+    </tr>
+`).join('');
+
+$('poGrandTotal').textContent =
+    poDraftItems.reduce(
+        (sum, p) => sum + Number(p.qty) * Number(p.rate), 0
+    ).toFixed(2);
+
+}
+
+// Add Product to Purchase Order
+$('addPOItem').onclick = function() {
+
+const code = $('poPartNumber').value.trim();
+const name = $('poProductName').value.trim();
+const category = $('poCategory').value;
+const qty = Number($('poQty').value);
+const rate = Number($('poRate').value);
+
+if (!code || !name || !category) {
+    alert('Enter part number, product name and category.');
+    return;
+}
+
+if (!Number.isInteger(qty) || qty <= 0 ||
+    !Number.isFinite(rate) || rate < 0) {
+    alert('Enter valid quantity and purchase rate.');
+    return;
+}
+
+poDraftItems.push({
+    code: code,
+    name: name,
+    category: category,
+    qty: qty,
+    rate: rate
+});
+
+renderPOItems();
+
+$('poPartNumber').value = '';
+$('poProductName').value = '';
+$('poQty').value = 1;
+$('poRate').value = '';
+
+};
+
+// Delete Purchase Order Item
+window.removePOItem = function(i) {
+poDraftItems.splice(i, 1);
+renderPOItems();
+};
 // Automatic offline purchase bill OCR
 $('purchaseFile').onchange = function() {
 
