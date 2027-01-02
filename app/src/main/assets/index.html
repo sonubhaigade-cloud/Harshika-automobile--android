@@ -127,7 +127,24 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
  </button>
 </div>
   <div class="grid">
-   <div><label>Choose stock item</label><select id="productSelect"><option value="">-- Select item --</option></select></div>
+   <div>
+ <label>🔍 Search Product / Part Number</label>
+ <input
+  type="search"
+  id="billProductSearch"
+  placeholder="Type product name or part number..."
+  autocomplete="off">
+ <div id="billSearchResults"
+  style="max-height:180px;overflow-y:auto"></div>
+</div>
+
+<div>
+ <label>Choose stock item</label>
+ <select id="productSelect">
+  <option value="">-- Select item --</option>
+ </select>
+</div>
+   
    <div><label>Or enter item name</label><input id="manualName" placeholder="Part name"></div>
   </div>
   <div class="grid">
