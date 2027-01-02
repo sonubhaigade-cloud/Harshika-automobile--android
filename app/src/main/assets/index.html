@@ -1723,7 +1723,17 @@ $('backup').onclick=()=>{try{let data=JSON.stringify({products,bills,drafts,purc
 // Purchase bill upload and automatic stock update
 
 let purchaseDraftItems=[];
+// Purchase Order Storage
+let purchaseOrders = loadStore('ha_purchase_orders', []);
 
+let poDraftItems = [];
+
+let currentPO = null;
+
+// Automatic Purchase Order Number
+function nextPONumber() {
+    return 'PO-' + String(purchaseOrders.length + 1).padStart(4, '0');
+}
 function renderPurchases(){
  $('purchaseRows').innerHTML=purchases.map((p,i)=>`
  <tr>
