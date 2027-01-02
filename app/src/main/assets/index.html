@@ -1497,7 +1497,11 @@ function renderPurchases(){
  <td>${esc(p.invoice)}</td>
  <td>${esc((p.items||[]).map(item=>item.category||'').filter(Boolean).join(', '))}</td>
 <td>${money(p.total||0)}</td>
-<td>${p.file?`<a href="${p.file}" download="purchase-bill">View / Download</a>`:'—'}</td>
+<td>
+${p.file
+ ? `<button onclick="viewPurchaseFile(${i})">View / Download</button>`
+ : '—'}
+</td>
  </tr>`).join('')||
  '<tr><td colspan="6" class="muted">No purchase records yet.</td></tr>';
 }
