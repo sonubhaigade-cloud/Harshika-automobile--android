@@ -1899,7 +1899,7 @@ for (const item of purchaseDraftItems) {
         items: purchaseDraftItems.map(item => ({
             code: item.code,
             name: item.name,
-            category: item.category || 'Motorcycle',
+            category: item.category,
             qty: Number(item.qty),
             rate: Number(item.rate),
             mrp: Number(item.mrp)
