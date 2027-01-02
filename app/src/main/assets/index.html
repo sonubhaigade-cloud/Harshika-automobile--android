@@ -1738,9 +1738,12 @@ function renderPurchaseItems(){
     style="width:110px"
     onchange="updatePurchaseItem(${i},'category',this.value)">
     <option value="">Select</option>
-    <option value="Tractor" ${p.category==='Tractor'?'selected':''}>Tractor</option>
-    <option value="Car" ${p.category==='Car'?'selected':''}>Car</option>
-    <option value="Motorcycle" ${p.category==='Motorcycle'?'selected':''}>Motorcycle</option>
+${vehicleCategories.map(category =>
+    `<option value="${esc(category)}"
+    ${p.category===category?'selected':''}>
+    ${esc(category)}
+    </option>`
+).join('')}
    </select>
   </td>
 
