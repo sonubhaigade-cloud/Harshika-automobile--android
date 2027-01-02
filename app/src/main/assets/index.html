@@ -307,8 +307,74 @@ placeholder="Enter new category name">
  </div> <div class="card"><h2>Data & backup</h2><p class="muted">Your products and bills stay in this browser on this device. Export a backup regularly.</p><div class="actions"><button class="secondary" id="backup">Download backup</button><label class="secondary" style="display:inline-block">Restore backup <input id="restore" type="file" accept="application/json" style="display:none"></label></div></div>
 </section>
 <!-- PURCHASES SECTION -->
-<section id="purchases" class="hidden">
- <h2>Purchase Bill Entry</h2>
+<section id="purchases" class="hidden"> <div class="card">
+  <h2>📋 Purchase Order Management</h2>  <h3>Create Purchase Order</h3><label>PO Number</label>
+<input type="text" id="poNumber" readonly>
+
+<label>PO Date</label>
+<input type="date" id="poDate">
+
+<label>Supplier Name</label>
+<input type="text" id="poSupplier" placeholder="Supplier name">
+
+<label>Supplier WhatsApp Number</label>
+<input type="tel" id="poMobile" placeholder="10 digit mobile number">
+
+<label>Expected Delivery Date</label>
+<input type="date" id="poDeliveryDate">
+
+  <h3>Order Products</h3><label>Product Part Number</label>
+<input type="text" id="poPartNumber" placeholder="Enter part number">
+
+<label>Product Name</label>
+<input type="text" id="poProductName" placeholder="Product name">
+
+<label>Category</label>
+<select id="poCategory"></select>
+
+<label>Order Quantity</label>
+<input type="number" id="poQty" min="1" value="1">
+
+<label>Purchase Rate</label>
+<input type="number" id="poRate" min="0" step="0.01">
+
+  <button type="button" class="primary" id="addPOItem">
+   + Add Product
+  </button>  <h3>Order Items</h3>  <div style="overflow-x:auto">
+   <table>
+    <thead>
+     <tr>
+      <th>Part Number</th>
+      <th>Product</th>
+      <th>Category</th>
+      <th>Qty</th>
+      <th>Rate</th>
+      <th>Total</th>
+      <th>Action</th>
+     </tr>
+    </thead>
+    <tbody id="poItemRows"></tbody>
+   </table>
+  </div>  <h3>PO Total: ₹<span id="poGrandTotal">0.00</span></h3>  <div class="actions">
+   <button type="button" class="primary" id="savePO">Save Purchase Order</button>
+   <button type="button" class="secondary" id="printPO">Print PO</button>
+   <button type="button" class="secondary" id="sharePO">Share on WhatsApp</button>
+  </div>  <h3>Purchase Order History</h3>  <div style="overflow-x:auto">
+   <table>
+    <thead>
+     <tr>
+      <th>PO Number</th>
+      <th>Date</th>
+      <th>Supplier</th>
+      <th>Amount</th>
+      <th>Status</th>
+      <th>Action</th>
+     </tr>
+    </thead>
+    <tbody id="poHistoryRows"></tbody>
+   </table>
+  </div> </div> <div class="card">
+  <h2>Purchase Bill Entry</h2>
 
  <label>Purchase Date</label>
  <input type="date" id="purchaseDate">
