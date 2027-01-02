@@ -1807,24 +1807,29 @@ mrp: Number(existing?.sell || existing?.mrp || 0)
         return;
     }
 
-    // Validate all items before changing stock
-    for (const item of purchaseDraftItems) {
+    // Validate all purchase items
+for (const item of purchaseDraftItems) {
 
-        if (!item.code || !item.name) {
-            alert('Product code and name are required.');
-            return;
-        }
-
-        if (
-            !Number.isInteger(Number(item.qty)) ||
-            Number(item.qty) <= 0 ||
-            Number(item.rate) < 0 ||
-            Number(item.mrp) < 0
-        ) {
-            alert('Check quantity, purchase rate and MRP.');
-            return;
-        }
+    if (!item.code || !item.name) {
+        alert('Product code and name are required.');
+        return;
     }
+
+    if (!['Tractor', 'Car', 'Motorcycle'].includes(item.category)) {
+        alert('Please select category for: ' + item.name);
+        return;
+    }
+
+    if (
+        !Number.isInteger(Number(item.qty)) ||
+        Number(item.qty) <= 0 ||
+        Number(item.rate) < 0 ||
+        Number(item.mrp) < 0
+    ) {
+        alert('Check quantity, purchase rate and MRP.');
+        return;
+    }
+}
 
     const file = $('purchaseFile').files[0];
     let fileData = '';
