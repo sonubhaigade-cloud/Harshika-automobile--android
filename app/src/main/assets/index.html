@@ -1790,56 +1790,115 @@ mrp: Number(existing?.sell || existing?.mrp || 0)
     
 $('savePurchase').onclick = async () => {
 
-const supplier = $('purchaseSupplier').value.trim();
+    const supplier = $('purchaseSupplier').value.trim();
 
-if (!supplier) {
-    alert('Enter supplier name.');
-    return;
-}
-
-if (purchaseDraftItems.length === 0) {
-    alert('Please add at least one purchase product.');
-    return;
-}
-
-// Validate purchase items
-for (const item of purchaseDraftItems) {
-
-    if (!item.code || !item.name) {
-        alert('Product part number and name are required.');
+    if (!supplier) {
+        alert('Enter supplier name.');
         return;
     }
 
-    if (Number(item.qty) <= 0 || Number(item.rate) < 0) {
-        alert('Check purchase quantity and rate.');
-        return;
-    }
-}
-
-const file = $('purchaseFile').files[0];
-let fileData = '';
-
-if (file) {
-
-    if (file.size > 2 * 1024 * 1024) {
-        alert('Please upload a file smaller than 2 MB.');
+    if (purchaseDraftItems.length === 0) {
+        alert('Please add at least one purchase product.');
         return;
     }
 
-    fileData = await new Promise((resolve, reject) => {
-        const r = new FileReader();
-        r.onload = () => resolve(r.result);
-        r.onerror = reject;
-        r.readAsDataURL(file);
+    for (const item of purchaseDraftItems) {
+
+        if (!item.code || !item.name) {
+            alert('Product part number and name are required.');
+            return;
+        }
+
+        if (
+            Number(item.qty) <= 0 ||
+            Number(item.rate) < 0 ||
+            Number(item.mrp) < 0
+        ) {
+            alert('Please check quantity, purchase rate and MRP.');
+            return;
+        }
+    }
+
+    const file = $('purchaseFile').files[0];
+    let fileData = '';
+
+    if (file) {
+
+        if (file.size > 2 * 1024 * 1024) {
+            alert('Please upload a file smaller than 2 MB.');
+            return;
+        }
+
+        fileData = await new Promise((resolve, reject) => {
+            const r = new FileReader();
+            r.onload = () => resolve(r.result);
+            r.onerror = reject;
+            r.readAsDataURL(file);
+        });
+    }
+
+    const total = purchaseDraftItems.reduce(
+        (s, p) => s + Number(p.qty) * Number(p.rate), 0
+    );
+
+    // Update existing products and stock
+    for (const item of purchaseDraftItems) {
+
+        let product = findPurchaseProduct(item.code);
+
+        if (!product) {
+            alert('Product not found: ' + item.code);
+            return;
+        }
+
+        product.stock = Number(product.stock || 0) + Number(item.qty);
+
+        product.buy = Number(item.rate);
+        product.sell = Number(item.mrp);
+    }
+
+    // Save purchase record
+    purchases.push({
+
+        id: Date.now(),
+
+        supplier: supplier,
+
+        date: $('purchaseDate').value,
+
+        invoice: $('purchaseInvoice').value.trim(),
+
+        items: purchaseDraftItems.map(p => ({
+            code: p.code,
+            name: p.name,
+            category: p.category,
+            qty: Number(p.qty),
+            rate: Number(p.rate),
+            mrp: Number(p.mrp)
+        })),
+
+        total: total,
+
+        file: fileData
+
     });
-}
 
-const total = purchaseDraftItems.reduce(
-    (s, p) => s + Number(p.qty) * Number(p.rate), 0
-);
+    // Save all data
+    persist();
 
-// Add new products or update existing stock
-;
+    // Clear purchase form
+    purchaseDraftItems = [];
+
+    $('purchaseSupplier').value = '';
+    $('purchaseInvoice').value = '';
+    $('purchaseFile').value = '';
+
+    // Refresh screens
+    renderAll();
+    renderPurchaseItems();
+
+    alert('Purchase saved successfully! Stock updated automatically.');
+
 };
 // Find purchase product by part number
 function findPurchaseProduct(code){
