@@ -1510,24 +1510,32 @@ function renderPurchaseItems(){
   <td>${esc(p.name)}</td>
 
   <td>
-   <input type="number"
-    min="1" step="1"
+   <select
+    style="width:110px"
+    onchange="updatePurchaseItem(${i},'category',this.value)">
+    <option value="">Select</option>
+    <option value="Tractor" ${p.category==='Tractor'?'selected':''}>Tractor</option>
+    <option value="Car" ${p.category==='Car'?'selected':''}>Car</option>
+    <option value="Motorcycle" ${p.category==='Motorcycle'?'selected':''}>Motorcycle</option>
+   </select>
+  </td>
+
+  <td>
+   <input type="number" min="1" step="1"
     value="${Number(p.qty)||1}"
     style="width:65px"
     oninput="updatePurchaseItem(${i},'qty',this.value)">
   </td>
 
   <td>
-   <input type="number"
-    min="0" step="0.01"
+   <input type="number" min="0" step="0.01"
     value="${Number(p.rate)||0}"
     style="width:85px"
     oninput="updatePurchaseItem(${i},'rate',this.value)">
   </td>
 
   <td>
-   <input type="number"
-    min="0" step="0.01"
+   <input type="number" min="0" step="0.01"
     value="${Number(p.mrp)||0}"
     style="width:85px"
     oninput="updatePurchaseItem(${i},'mrp',this.value)">
@@ -1536,9 +1544,7 @@ function renderPurchaseItems(){
   <td>${money(p.qty*p.rate)}</td>
 
   <td>
-   <button onclick="removePurchaseItem(${i})">
-    Delete
-   </button>
+   <button onclick="removePurchaseItem(${i})">Delete</button>
   </td>
  </tr>
  `).join('');
@@ -1553,6 +1559,12 @@ window.updatePurchaseItem=function(i,field,value){
 
  if(!purchaseDraftItems[i]) return;
 
+ if(field==='category'){
+  purchaseDraftItems[i].category=value;
+  renderPurchaseItems();
+  return;
+ }
+
  const number=Number(value);
 
  if(!Number.isFinite(number)) return;
@@ -1563,7 +1575,6 @@ window.updatePurchaseItem=function(i,field,value){
  purchaseDraftItems[i][field]=number;
 
  renderPurchaseItems();
-
 };
 
 $('purchaseDate').value=new Date().toISOString().slice(0,10);
