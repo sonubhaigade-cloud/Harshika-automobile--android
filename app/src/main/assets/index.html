@@ -1633,7 +1633,8 @@ $('addPurchaseItem').onclick=()=>{
   name: product.name,
   category: product.category,
   qty: qty,
-  rate: rate
+  rate: rate,
+mrp: Number(product.sell || product.mrp || 0)
 });
  renderPurchaseItems();
 
