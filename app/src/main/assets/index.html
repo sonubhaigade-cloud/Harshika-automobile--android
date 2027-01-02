@@ -1864,10 +1864,7 @@ for (const item of purchaseDraftItems) {
 
         } else {
 
-            const category =
-                ['Tractor', 'Car', 'Motorcycle'].includes(item.category)
-                ? item.category
-                : 'Motorcycle';
+            const category = item.category;
 
             product = {
                 category: category,
