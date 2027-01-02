@@ -1505,7 +1505,57 @@ ${p.file
  </tr>`).join('')||
  '<tr><td colspan="6" class="muted">No purchase records yet.</td></tr>';
 }
+window.viewPurchaseFile = function(i){
 
+ const p = purchases[i];
+
+ if(!p || !p.file){
+  alert('Purchase bill file not found.');
+  return;
+ }
+
+ const file = p.file;
+
+ // Create preview window inside the app
+ let box = document.getElementById('purchaseFileViewer');
+
+ if(box) box.remove();
+
+ box = document.createElement('div');
+ box.id = 'purchaseFileViewer';
+
+ box.style.cssText = `
+ position:fixed;
+ inset:0;
+ background:white;
+ z-index:99999;
+ padding:10px;
+ display:flex;
+ flex-direction:column;
+ `;
+
+ const close = document.createElement('button');
+ close.textContent = 'Close';
+ close.style.cssText = 'padding:12px;margin-bottom:8px;';
+
+ close.onclick = () => box.remove();
+
+ const download = document.createElement('a');
+ download.href = file;
+ download.download = 'purchase-bill';
+ download.textContent = 'Download Purchase Bill';
+ download.style.cssText = 'padding:12px;background:#1769aa;color:white;text-align:center;margin-bottom:8px;';
+
+ const preview = document.createElement('iframe');
+ preview.src = file;
+ preview.style.cssText = 'width:100%;flex:1;border:0;';
+
+ box.appendChild(close);
+ box.appendChild(download);
+ box.appendChild(preview);
+
+ document.body.appendChild(box);
+};
 function renderPurchaseItems(){
 
  $('purchaseItemRows').innerHTML =
