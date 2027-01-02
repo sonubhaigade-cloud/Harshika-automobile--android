@@ -288,8 +288,23 @@ value="Tractor, Car & Motorcycle Spare Parts & Service">
   <label>Mobile number</label><input id="shopPhone" value="8668601708">
   <label>GSTIN (optional)</label><input id="shopGst" placeholder="Enter GSTIN if registered">
   <div class="actions"><button class="primary" id="saveSettings">Save shop details</button></div>
- </div>
- <div class="card"><h2>Data & backup</h2><p class="muted">Your products and bills stay in this browser on this device. Export a backup regularly.</p><div class="actions"><button class="secondary" id="backup">Download backup</button><label class="secondary" style="display:inline-block">Restore backup <input id="restore" type="file" accept="application/json" style="display:none"></label></div></div>
+ </div> <div class="card">
+  <h2>Manage Vehicle Categories</h2><label>Existing category</label>
+<select id="categorySelect">
+
+   <option value="Tractor">Tractor</option>
+   <option value="Car">Car</option>
+   <option value="Motorcycle">Motorcycle</option>
+  </select><label>New category name</label>
+<input type="text" id="newCategoryName"
+placeholder="Enter new category name">
+
+  <div class="actions">
+   <button type="button" class="primary" id="renameCategory">
+    Rename Category
+   </button>
+  </div>
+ </div> <div class="card"><h2>Data & backup</h2><p class="muted">Your products and bills stay in this browser on this device. Export a backup regularly.</p><div class="actions"><button class="secondary" id="backup">Download backup</button><label class="secondary" style="display:inline-block">Restore backup <input id="restore" type="file" accept="application/json" style="display:none"></label></div></div>
 </section>
 <!-- PURCHASES SECTION -->
 <section id="purchases" class="hidden">
