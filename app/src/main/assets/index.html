@@ -816,6 +816,32 @@ console.log('Harshika Automobile starting...');
 // 1. Initialize tabs
 try {
  renderCategoryOptions();
+ // Initialize Purchase Order
+try {
+
+    const poNumberInput = document.getElementById('poNumber');
+
+    if (poNumberInput) {
+        poNumberInput.value = nextPONumber();
+    }
+
+    const poDateInput = document.getElementById('poDate');
+
+    if (poDateInput) {
+        poDateInput.value = new Date().toISOString().slice(0, 10);
+    }
+
+    renderCategoryOptions();
+
+    renderPOItems();
+
+    renderPOHistory();
+
+    console.log('Purchase Order initialized');
+
+} catch (error) {
+    console.error('Purchase Order initialization error:', error);
+}
     tabs();
     console.log('Tabs initialized');
 } catch (error) {
