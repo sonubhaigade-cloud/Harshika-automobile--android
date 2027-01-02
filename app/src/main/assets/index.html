@@ -711,7 +711,16 @@ alert('Category renamed successfully!');
 
 });
 let cart=[],currentInvoice=null;
-function persist(){storageSet('ha_products',JSON.stringify(products));storageSet('ha_bills',JSON.stringify(bills));storageSet('ha_drafts',JSON.stringify(drafts));storageSet('ha_purchases',JSON.stringify(purchases));storageSet('ha_expenses',JSON.stringify(expenses));storageSet('ha_settings',JSON.stringify(settings));}
+function persist(){
+storageSet('ha_products',JSON.stringify(products));
+storageSet('ha_bills',JSON.stringify(bills));
+storageSet('ha_drafts',JSON.stringify(drafts));
+storageSet('ha_purchases',JSON.stringify(purchases));
+storageSet('ha_purchase_orders',JSON.stringify(purchaseOrders));
+storageSet('ha_expenses',JSON.stringify(expenses));
+storageSet('ha_settings',JSON.stringify(settings));
+}
+ 
 function money(n){return '₹'+Number(n||0).toFixed(2)}
 function formatDate(d) {
     if (!d) return '';
