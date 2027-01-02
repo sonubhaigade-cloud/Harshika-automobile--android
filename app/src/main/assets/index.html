@@ -1755,7 +1755,7 @@ window.onPurchaseBillScanned = function(text) {
             items.push({
                 code: item.code,
                 name: existing ? existing.name : item.name,
-                category: existing ? existing.category : 'Motorcycle',
+                category: existing ? existing.category : '',
                 qty: item.qty,
                 rate: item.rate,
 mrp: Number(existing?.sell || existing?.mrp || 0)
