@@ -808,6 +808,70 @@ $('rate').value='';
 $('productSelect').value='';
 renderCart();
 }
+ // =================================
+// BILLING PRODUCT LIVE SEARCH
+// =================================
+
+$('billProductSearch').addEventListener('input', function(){
+
+    const query = this.value.trim().toLowerCase();
+    const results = $('billSearchResults');
+
+    results.innerHTML = '';
+
+    if(!query) return;
+
+    const matches = products
+        .map((p,i)=>({p,i}))
+        .filter(({p}) =>
+            String(p.name || '').toLowerCase().includes(query) ||
+            String(p.code || '').toLowerCase().includes(query) ||
+            String(p.partNumber || '').toLowerCase().includes(query) ||
+            String(p.partNo || '').toLowerCase().includes(query) ||
+            String(p.barcode || '').toLowerCase().includes(query)
+        );
+
+    if(matches.length === 0){
+        results.innerHTML =
+            '<div style="padding:10px;color:red">Product not found</div>';
+        return;
+    }
+
+    results.innerHTML = matches.map(({p,i})=>`
+        <button type="button"
+            style="display:block;width:100%;text-align:left;
+            padding:12px;margin:3px 0;background:white;
+            border:1px solid #ddd;border-radius:6px"
+            onclick="selectBillProduct(${i})">
+
+            <b>${esc(p.name)}</b><br>
+            <small>
+                Part No: ${esc(p.code || p.partNumber || p.partNo || '-')}
+                | Stock: ${Number(p.stock)||0}
+                | Price: ₹${Number(p.sell)||0}
+            </small>
+        </button>
+    `).join('');
+
+});
+
+
+// Select searched product
+window.selectBillProduct = function(i){
+
+    const p = products[i];
+
+    if(!p) return;
+
+    $('productSelect').value = String(i);
+    $('manualName').value = p.name;
+    $('rate').value = Number(p.sell)||0;
+
+    $('billProductSearch').value = p.name;
+    $('billSearchResults').innerHTML = '';
+
+    $('qty').focus();
+};
 function serviceCharges(){return{tractor:$('tractorServiceOn').checked?Math.max(0,+$('tractorService').value||0):0,car:$('carServiceOn').checked?Math.max(0,+$('carService').value||0):0,motorcycle:$('bikeServiceOn').checked?Math.max(0,+$('bikeService').value||0):0}}
 function updateServiceVisibility(){[['tractorServiceOn','tractorServiceBox','tractorService'],['carServiceOn','carServiceBox','carService'],['bikeServiceOn','bikeServiceBox','bikeService']].forEach(([check,box,input])=>{let on=$(check).checked;$(box).classList.toggle('hidden',!on);if(!on)$(input).value=0});renderCart()}
 function totals(){let sub=cart.reduce((a,x)=>a+x.qty*x.rate,0),tax=$('billType').value==='gst'?cart.reduce((a,x)=>a+x.qty*x.rate*x.gst/100,0):0,services=serviceCharges(),serviceTotal=services.tractor+services.car+services.motorcycle,disc=Math.max(0,+$('discount').value||0);return{sub,tax,services,serviceTotal,disc,total:Math.max(0,sub+tax+serviceTotal-disc)}}
