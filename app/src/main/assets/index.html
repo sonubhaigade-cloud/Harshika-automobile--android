@@ -2194,6 +2194,85 @@ alert(
 );
 
 };
+// Print Purchase Order
+$('printPO').onclick = function() {
+
+    if (!purchaseOrders.length) {
+        alert('Please save a Purchase Order first.');
+        return;
+    }
+
+    const po = purchaseOrders[purchaseOrders.length - 1];
+
+    const win = window.open('', '_blank');
+
+    if (!win) {
+        alert('Please allow printing popup.');
+        return;
+    }
+
+    win.document.write(`
+    <html>
+    <head>
+    <title>${esc(po.number)}</title>
+    <style>
+    body { font-family: Arial; padding: 25px; }
+    h2 { text-align: center; }
+    table { width:100%; border-collapse:collapse; margin-top:20px; }
+    th,td { border:1px solid #333; padding:9px; text-align:left; }
+    .total { text-align:right; font-size:20px; margin-top:20px; }
+    </style>
+    </head>
+    <body>
+
+    <h2>${esc(settings.name || 'HARSHIKA AUTOMOBILE')}</h2>
+    <p>${esc(settings.tagline || '')}</p>
+    <p>${esc(settings.address || '')}</p>
+    <p>Mobile: ${esc(settings.phone || '')}</p>
+
+    <h3>PURCHASE ORDER</h3>
+
+    <p>PO Number: ${esc(po.number)}</p>
+    <p>Date: ${esc(formatDate(po.date))}</p>
+    <p>Supplier: ${esc(po.supplier)}</p>
+    <p>Expected Delivery: ${esc(formatDate(po.deliveryDate))}</p>
+
+    <table>
+    <tr>
+    <th>Part Number</th>
+    <th>Product</th>
+    <th>Category</th>
+    <th>Qty</th>
+    <th>Rate</th>
+    <th>Total</th>
+    </tr>
+
+    ${po.items.map(p => `
+    <tr>
+    <td>${esc(p.code)}</td>
+    <td>${esc(p.name)}</td>
+    <td>${esc(p.category)}</td>
+    <td>${p.qty}</td>
+    <td>${money(p.rate)}</td>
+    <td>${money(p.qty*p.rate)}</td>
+    </tr>
+    `).join('')}
+
+    </table>
+
+    <h3 class="total">Grand Total: ${money(po.total)}</h3>
+
+    <br><br>
+    <p>Authorized Signature: __________________</p>
+
+    </body>
+    </html>
+    `);
+
+    win.document.close();
+    win.print();
+};
+ 
 // Automatic offline purchase bill OCR
 $('purchaseFile').onchange = function() {
 
