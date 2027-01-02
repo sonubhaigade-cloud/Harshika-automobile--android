@@ -2031,6 +2031,49 @@ window.removePOItem = function(i) {
 poDraftItems.splice(i, 1);
 renderPOItems();
 };
+
+ // Find Existing Product for Purchase Order
+$('findPOProduct').onclick = function() {
+
+    const code = $('poPartNumber').value.trim();
+
+    if (!code) {
+        alert('Enter product part number.');
+        return;
+    }
+
+    const product = products.find(p =>
+        [
+            p.code,
+            p.partNumber,
+            p.partNo,
+            p.barcode
+        ].some(v =>
+            normalizeCode(v) === normalizeCode(code)
+        )
+    );
+
+    if (!product) {
+        alert('Product not found. Add product in Stock first.');
+        return;
+    }
+
+    // Fill product details
+    $('poProductName').value = product.name;
+
+    const categorySelect = $('poCategory');
+
+    categorySelect.innerHTML = vehicleCategories.map(category =>
+        `<option value="${esc(category)}">${esc(category)}</option>`
+    ).join('');
+
+    categorySelect.value = product.category || '';
+
+    $('poRate').value =
+        Number(product.buy || product.purchaseRate || 0);
+
+    alert('Product found successfully!');
+};
 // Automatic offline purchase bill OCR
 $('purchaseFile').onchange = function() {
 
