@@ -2272,7 +2272,25 @@ $('printPO').onclick = function() {
     win.document.close();
     win.print();
 };
- 
+ // Share Purchase Order PDF
+$('sharePO').onclick = function() {
+
+    if (!purchaseOrders.length) {
+        alert('Please save a Purchase Order first.');
+        return;
+    }
+
+    const po = purchaseOrders[purchaseOrders.length - 1];
+
+    if (window.AndroidStorage &&
+        typeof AndroidStorage.sharePurchaseOrder === 'function') {
+
+        AndroidStorage.sharePurchaseOrder(JSON.stringify(po));
+
+    } else {
+        alert('PDF sharing is available in the Android app.');
+    }
+};
 // Automatic offline purchase bill OCR
 $('purchaseFile').onchange = function() {
 
