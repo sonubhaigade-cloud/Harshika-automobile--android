@@ -1751,7 +1751,8 @@ window.onPurchaseBillScanned = function(text) {
                 name: existing ? existing.name : item.name,
                 category: existing ? existing.category : 'Motorcycle',
                 qty: item.qty,
-                rate: item.rate
+                rate: item.rate,
+mrp: Number(existing?.sell || existing?.mrp || 0)
             });
 
         }
