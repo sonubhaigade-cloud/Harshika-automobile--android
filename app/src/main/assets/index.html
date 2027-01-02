@@ -2074,6 +2074,100 @@ $('findPOProduct').onclick = function() {
 
     alert('Product found successfully!');
 };
+
+ // Generate Purchase Order History
+function renderPOHistory() {
+
+$('poHistoryRows').innerHTML = purchaseOrders.map((po, i) => `
+    <tr>
+        <td>${esc(po.number)}</td>
+        <td>${esc(formatDate(po.date))}</td>
+        <td>${esc(po.supplier)}</td>
+        <td>${money(po.total)}</td>
+        <td>${esc(po.status)}</td>
+        <td>
+            <button type="button" onclick="viewPO(${i})">
+                View
+            </button>
+        </td>
+    </tr>
+`).join('') ||
+'<tr><td colspan="6">No Purchase Orders yet.</td></tr>';
+
+}
+
+// Save Purchase Order
+$('savePO').onclick = function() {
+
+const supplier = $('poSupplier').value.trim();
+const date = $('poDate').value;
+
+if (!supplier) {
+    alert('Enter supplier name.');
+    return;
+}
+
+if (!date) {
+    alert('Select Purchase Order date.');
+    return;
+}
+
+if (!poDraftItems.length) {
+    alert('Please add at least one product.');
+    return;
+}
+
+const total = poDraftItems.reduce(
+    (sum, p) => sum + Number(p.qty) * Number(p.rate), 0
+);
+
+const order = {
+    number: nextPONumber(),
+    date: date,
+    supplier: supplier,
+    mobile: $('poMobile').value.trim(),
+    deliveryDate: $('poDeliveryDate').value,
+    items: JSON.parse(JSON.stringify(poDraftItems)),
+    total: total,
+    status: 'Pending'
+};
+
+purchaseOrders.push(order);
+
+persist();
+
+poDraftItems = [];
+
+renderPOItems();
+renderPOHistory();
+
+$('poNumber').value = nextPONumber();
+$('poSupplier').value = '';
+$('poMobile').value = '';
+$('poDeliveryDate').value = '';
+$('poDate').value = new Date().toISOString().slice(0, 10);
+
+alert('Purchase Order saved successfully!');
+
+// Stock is NOT updated when creating a PO.
+
+};
+
+// View Purchase Order
+window.viewPO = function(i) {
+
+const po = purchaseOrders[i];
+
+if (!po) return;
+
+alert(
+    'Purchase Order: ' + po.number +
+    '\nSupplier: ' + po.supplier +
+    '\nTotal: ' + money(po.total) +
+    '\nStatus: ' + po.status
+);
+
+};
 // Automatic offline purchase bill OCR
 $('purchaseFile').onchange = function() {
 
